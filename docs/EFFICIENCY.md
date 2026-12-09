@@ -4,8 +4,8 @@ Cueforge keeps both browser bundle weight and Gemini API cost tightly bounded.
 
 ## Frontend bundle & rendering performance
 
-- **Static-first landing ([`scripts/prerender.mjs`](../scripts/prerender.mjs), [`src/bootstrap.ts`](../src/bootstrap.ts)):** `/` serves build-time rendered HTML with inlined CSS and preloaded Latin-subset `Inter Variable` (`48.25 kB` woff2), keeping initial JS on `/` at **`1.73 kB` gzipped** (React is not loaded until `/plan` opens).
-- **Code splitting & size budget ([`package.json`](../package.json), [`src/App.tsx`](../src/App.tsx)):** `/plan` lazy-loads `Planner` (`6.38 kB` gzip) and `PlanView` (`13.76 kB` gzip); total workspace JS before a run is **`111.64 kB` gzipped** under a hard `120 kB` `size-limit` CI gate.
+- **Static-first landing ([`scripts/prerender.mjs`](../scripts/prerender.mjs), [`src/bootstrap.ts`](../src/bootstrap.ts)):** `/` serves build-time rendered HTML with inlined CSS and preloaded Latin-subset `Inter Variable` (`48.25 kB` woff2), keeping initial JS on `/` at **`1.82 kB` gzipped** (React is not loaded until `/plan` opens).
+- **Code splitting & size budget ([`package.json`](../package.json), [`src/App.tsx`](../src/App.tsx)):** `/plan` lazy-loads `Planner` (`8.34 kB` gzip) and `PlanView` (`14.28 kB` gzip); total workspace JS before a run is **`113.84 kB` gzipped** under a hard `120 kB` `size-limit` CI gate.
 - **Zero layout shift (`CLS = 0`):** `/plan` prerenders the matching sticky header, two-column workspace shell and `HowItWorks` panel while reserving `scrollbar-gutter: stable`.
 - **Browser-local recomputation ([`src/domain/what-if.ts`](../src/domain/what-if.ts)):** dragging guest or budget what-if sliders recomputes quantities, scaled budget lines and flipped checks locally in `0` AI calls.
 - **Measured Lighthouse (`2026-12-09`):** `/` scores **100** Performance on mobile (`1.2 s` LCP, `40 ms` TBT) and desktop (`0.2 s` LCP, `0 ms` TBT); `/plan` scores **97** mobile (`0.8 s` LCP) and **100** desktop (`0.2 s` LCP, `0 ms` TBT).

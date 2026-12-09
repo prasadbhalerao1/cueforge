@@ -43,6 +43,31 @@ body {
   outline-offset: 2px;
 }
 
+/* Interactive cursor feedback across buttons, tabs, radio cards, sliders and busy states. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"],
+a[href],
+select,
+summary,
+label:has(> input[type="radio"]),
+label:has(> input[type="checkbox"]) {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+[aria-busy="true"] {
+  cursor: progress;
+}
+input[type="range"] {
+  cursor: grab;
+}
+input[type="range"]:active {
+  cursor: grabbing;
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -118,6 +143,21 @@ h3 {
 }
 .review li:nth-child(4) {
   animation-delay: var(--motion-slow);
+}
+.preview-steps li {
+  animation: rise var(--motion-base) ease-out backwards;
+}
+.preview-steps li:nth-child(2) {
+  animation-delay: 50ms;
+}
+.preview-steps li:nth-child(3) {
+  animation-delay: 100ms;
+}
+.preview-steps li:nth-child(4) {
+  animation-delay: var(--motion-fast);
+}
+.preview-steps li:nth-child(5) {
+  animation-delay: var(--motion-base);
 }
 .card {
   background: var(--color-surface);

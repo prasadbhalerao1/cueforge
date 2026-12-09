@@ -27,7 +27,7 @@ export const EVENT_LIMITS = {
   maxGuests: 5000,
   maxHours: 14,
   maxTeam: 50,
-  maxNotes: 300,
+  maxNotes: 800,
 } as const;
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -62,7 +62,10 @@ export const EventInputSchema = z
       .int("Use a whole number.")
       .min(1, "At least one organiser is needed.")
       .max(EVENT_LIMITS.maxTeam, `Up to ${EVENT_LIMITS.maxTeam} organisers.`),
-    notes: z.string().trim().max(EVENT_LIMITS.maxNotes, "Keep notes under 300 characters."),
+    notes: z
+      .string()
+      .trim()
+      .max(EVENT_LIMITS.maxNotes, `Keep notes under ${EVENT_LIMITS.maxNotes} characters.`),
   })
   .refine((input) => endsBeforeMidnight(input.startTime, input.durationHours), {
     error: "The event must finish by midnight.",
@@ -71,6 +74,24 @@ export const EventInputSchema = z
 
 /** Validated event input. */
 export type EventInput = z.infer<typeof EventInputSchema>;
+
+/** Request body for converting a rough event brief into structured fields. */
+export const BriefParseRequestSchema = z.strictObject({
+  brief: z
+    .string()
+    .trim()
+    .min(5, "Write a short description of your event.")
+    .max(EVENT_LIMITS.maxNotes, `Keep the brief under ${EVENT_LIMITS.maxNotes} characters.`),
+});
+
+/** Response body from `/api/parse-brief`. */
+export const BriefParseResponseSchema = z.strictObject({
+  event: EventInputSchema,
+  source: z.enum(["ai", "fallback"]),
+});
+
+/** Parsed brief result. */
+export type BriefParseResponse = z.infer<typeof BriefParseResponseSchema>;
 
 /**
  * Whether an event starting at `start` and lasting `hours` ends on the same day.

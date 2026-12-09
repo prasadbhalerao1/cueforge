@@ -2,7 +2,7 @@
  * @file Bounded LRU cache with per-entry time-to-live.
  * Owns: capacity eviction (least recently used) and expiry.
  * Does not: persist across serverless instances (each warm instance has its own cache).
- * Why: unchanged repositories (key `owner/name@pushedAt`) should cost zero GitHub calls on a warm instance,
+ * Why: identical event briefs (keyed by sha256 hash) cost zero Gemini calls on a warm instance,
  * without unbounded memory growth.
  */
 

@@ -68,7 +68,9 @@ function SamplePreview() {
       <div className="p-6">
         <h2 className="text-2xl font-semibold">Intro to Git</h2>
         <p className="mb-4 text-sm text-ink-muted">{workshop.summary}</p>
-        <ScheduleView plan={templateDraft(workshop.input)} />
+        <div className="preview-steps">
+          <ScheduleView plan={templateDraft(workshop.input)} />
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-bg/60 px-5 py-2.5 font-mono text-xs text-ink-muted">
         <span>5 blocks · 0 clashes</span>
@@ -99,9 +101,15 @@ export function Landing() {
           </p>
           <a
             href="/plan"
-            className="mt-7 inline-flex min-h-12 items-center gap-4 rounded-xl bg-accent px-5 font-medium text-accent-ink transition-[box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg"
+            className="group mt-7 inline-flex min-h-12 items-center gap-4 rounded-xl bg-accent px-5 font-medium text-accent-ink transition-[box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg"
           >
-            Plan an event <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} />
+            Plan an event{" "}
+            <ArrowUpRight
+              aria-hidden="true"
+              size={16}
+              strokeWidth={1.5}
+              className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </a>
         </div>
         <SamplePreview />
@@ -111,9 +119,12 @@ export function Landing() {
         <ol ref={review} data-review="" className="review grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {trail.map((event, index) => (
             <li key={index} className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold">
-                {event.type === "step" ? AGENT_LABELS[event.agent] : "Devil’s Advocate"}
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">
+                  {event.type === "step" ? AGENT_LABELS[event.agent] : "Devil’s Advocate"}
+                </h3>
+                <span className="font-mono text-xs text-ink-muted">0{index + 1}</span>
+              </div>
               <ul>
                 <LaneEntry event={event} />
               </ul>
@@ -127,10 +138,15 @@ export function Landing() {
           {tickets.map((ticket) => (
             <a
               key={ticket.id}
-              className="ticket card p-4 transition-[border-color,box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:border-accent"
+              className="group ticket card p-4 transition-[border-color,box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:border-accent"
               href={"/plan?example=" + ticket.id}
             >
-              <CornerDownLeft aria-hidden="true" size={16} strokeWidth={1.5} />
+              <CornerDownLeft
+                aria-hidden="true"
+                size={16}
+                strokeWidth={1.5}
+                className="transition-transform duration-150 ease-out group-hover:-translate-x-0.5 group-hover:text-accent"
+              />
               <strong className="mt-3 block">{ticket.title}</strong>
               <span className="text-sm text-ink-muted">{ticket.summary}</span>
             </a>

@@ -47,14 +47,14 @@ export function VenueAndNotes({ values, errors, maxNotes, onChange }: VenueAndNo
       </fieldset>
       <div className="sm:col-span-2">
         <Field
-          label="Notes for the agents (optional)"
-          hint={`Up to ${maxNotes} characters, e.g. "vegetarian food".`}
+          label="Timeline wishes, activities & notes (optional)"
+          hint={`Sessions, food preferences, gear or constraints (${values.notes.length}/${maxNotes} chars).`}
           error={errors.notes}
         >
           {({ id, describedBy, invalid }) => (
             <textarea
               id={id}
-              rows={2}
+              rows={3}
               maxLength={maxNotes}
               aria-describedby={describedBy}
               aria-invalid={invalid}

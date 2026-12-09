@@ -5,6 +5,7 @@
  * Why: an impossible brief should get an honest answer and options, not a confident fake plan (SRS U4).
  */
 import type { EventInput } from "../schemas/event.js";
+import { formatRupees } from "./budget.js";
 import { PER_GUEST_FLOOR } from "./profiles.js";
 
 /** A concrete change that would make the plan workable. */
@@ -45,7 +46,7 @@ export function checkFeasibility(input: EventInput): Feasibility {
   options.push({
     kind: "more-budget",
     value: neededBudget,
-    text: `Raise the budget to ₹${neededBudget.toLocaleString("en-IN")}`,
+    text: `Raise the budget to ${formatRupees(neededBudget)}`,
   });
   return { feasible: false, perGuest, floor, options };
 }

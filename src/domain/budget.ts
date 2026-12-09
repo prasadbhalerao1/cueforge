@@ -7,6 +7,15 @@
 import type { BudgetCategory, BudgetLine } from "../schemas/plan.js";
 import { CONTINGENCY_RATE, MIN_CONTINGENCY_RATE, type CategoryWeight } from "./profiles.js";
 
+/**
+ * Formats whole rupees with Indian digit grouping.
+ * @param amount - Rupees.
+ * @returns e.g. "₹1,50,000".
+ */
+export function formatRupees(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
 /** Readable label per category. */
 export const CATEGORY_LABELS: Record<BudgetCategory, string> = {
   venue: "Venue and setup",

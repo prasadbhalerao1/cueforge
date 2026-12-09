@@ -2,11 +2,11 @@
 
 All gates run via `npm run verify` (`lint`, `format:check`, `headers`, `typecheck`, `knip`, `coverage`, `build`, `size`).
 
-## Automated test suite (114 tests across 15 files)
+## Automated test suite (122 tests across 16 files)
 
 | Layer | Files | What is covered |
 |---|---|---|
-| Domain rules & math | [`src/domain/checks.test.ts`](../src/domain/checks.test.ts), [`money-time.test.ts`](../src/domain/money-time.test.ts), [`exports-what-if.test.ts`](../src/domain/exports-what-if.test.ts), [`contrast.test.ts`](../src/domain/contrast.test.ts) | Every rule passing and failing (`budget.*`, `schedule.*`, `checklist.*`), exact largest-remainder budget scaling, schedule repacking, backward-dated checklists (past dates, today, leap years), quantities, CSV formula-injection protection, `.ics` escaping, what-if diffs, WCAG AA contrast ratio calculation |
+| Domain rules & math | [`src/domain/checks.test.ts`](../src/domain/checks.test.ts), [`money-time.test.ts`](../src/domain/money-time.test.ts), [`exports-what-if.test.ts`](../src/domain/exports-what-if.test.ts), [`contrast.test.ts`](../src/domain/contrast.test.ts), [`parse-brief.test.ts`](../src/domain/parse-brief.test.ts) | Every rule passing and failing (`budget.*`, `schedule.*`, `checklist.*`), exact largest-remainder budget scaling, schedule repacking, backward-dated checklists (past dates, today, leap years), quantities, CSV formula-injection protection, `.ics` escaping, what-if diffs, deterministic rough-brief extraction & merge clamping, WCAG AA contrast ratio calculation |
 | Design & motion gates | [`src/styles/tokens.test.ts`](../src/styles/tokens.test.ts), [`src/styles/motion.test.ts`](../src/styles/motion.test.ts) | Every foreground/background CSS variable pair in light and dark themes checked against WCAG AA; every motion token verified `≤ 300 ms` |
 | Architecture boundaries | [`server/architecture.test.ts`](../server/architecture.test.ts) | Fails if `src/domain` uses I/O, React, `Date`, or `Math.random`; fails if UI imports `server/`; fails if any UI file outside `src/lib/api-client.ts` calls `fetch` |
 | Server & middleware | [`server/app.test.ts`](../server/app.test.ts), [`server/adapters/adapters.test.ts`](../server/adapters/adapters.test.ts), [`server/lib/lib.test.ts`](../server/lib/lib.test.ts), [`server/middleware/error-handler.test.ts`](../server/middleware/error-handler.test.ts) | 400 validation errors, extra-field rejection, past-date rejection, origin/JSON/body-limit/rate-limit middleware, Gemini error classification, Langfuse OTLP span encoding without raw text |
@@ -15,5 +15,5 @@ All gates run via `npm run verify` (`lint`, `format:check`, `headers`, `typechec
 
 ## Production checks (2026-12-09)
 
-- **Coverage:** 92.46% statements, 86.50% branches, 92.82% functions, 93.18% lines; `src/domain` at **100%** lines.
+- **Coverage:** 92.96% statements, 87.23% branches, 93.18% functions, 93.55% lines; `src/domain` at **100%** statements and lines.
 - **Live browser verification (Headless Chrome CDP):** workshop plan run on `https://cueforge-app.vercel.app/plan?example=workshop` completed in `19.0 s` (6 AI calls, 7 checks passed) and `15.8 s` (5 AI calls, 7 checks passed, 5 AI concerns) with `0` console errors and `0` page errors; keyboard `ArrowRight` stepped across all 5 tabs; `scrollWidth === innerWidth` verified at `320 px` and `390 px`.

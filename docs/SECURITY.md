@@ -21,7 +21,7 @@ Every control listed here is implemented in the repository and covered by tests.
 ## Responsible AI controls
 
 - **Secrets isolation:** `GEMINI_API_KEYS` and `LANGFUSE_*` keys exist only in server environment variables (`server/config/env.ts`); the browser never receives or stores provider keys.
-- **Prompt-injection fencing ([`server/agents/prompts/shared.ts`](../server/agents/prompts/shared.ts)):** organiser notes are capped at 300 characters, stripped of `<` and `>`, and placed inside `<untrusted_input type="organiser_notes">` with an explicit system rule to treat them as data only.
+- **Prompt-injection fencing ([`server/agents/prompts/shared.ts`](../server/agents/prompts/shared.ts)):** organiser notes are capped at 800 characters, stripped of `<` and `>`, and placed inside `<untrusted_input type="organiser_notes">` with an explicit system rule to treat them as data only.
 - **Zero unverified AI numbers:** all totals, contingency shares, time repacks, due dates, volunteer assignments and quantities come from pure code in [`src/domain/`](../src/domain/). LLM outputs pass `JSON.parse`, Zod schema validation, and ID grounding; ungrounded AI concerns are dropped, and AI findings are clearly marked `"Suggestion, not verified"`.
 - **Privacy-preserving observability ([`server/adapters/langfuse.ts`](../server/adapters/langfuse.ts)):** OTLP spans record input hashes, prompt version, model, latency, token counts and verdicts — never raw user notes or event titles.
 - **Dependencies:** `npm audit --audit-level=low` reported `0` vulnerabilities on `2026-12-09`.

@@ -63,7 +63,7 @@ export function LaneEntry({ event }: LaneEntryProps) {
     <li className="rise flex gap-2 text-sm">
       <Icon
         aria-hidden="true"
-        className={`mt-0.5 size-4 shrink-0 ${event.status === "working" ? "text-accent" : "text-ok"}`}
+        className={`mt-0.5 size-4 shrink-0 ${event.status === "working" ? "animate-spin text-accent" : "text-ok"}`}
       />
       <span>
         <span className="sr-only">{event.status === "working" ? "Working: " : "Done: "}</span>

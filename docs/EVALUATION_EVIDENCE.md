@@ -4,10 +4,10 @@ Only measured values, each with the command and date. Superseded values move to 
 
 | Metric | Result | Command | Environment | Date |
 |---|---|---|---|---|
-| Tests (total / passed / failed) | 114 / 114 / 0 across 15 files | `npm run verify` | local | 2026-12-09 |
-| Coverage (statements / branches / functions / lines) | 92.46 / 86.50 / 92.82 / 93.18 % (`src/domain` 100% lines) | `npm run verify` | local | 2026-12-09 |
-| Static gates (lint, format, headers, typecheck, knip) | 0 ESLint errors/warnings, Prettier clean, 107 file headers checked, strict `tsc` 0 errors, knip clean | `npm run verify` | local | 2026-12-09 |
-| Initial JS (gzip) | 1.73 kB landing (`/`), 111.64 kB workspace before a run (`/plan`) — limit 120 kB each | `npm run size` | build | 2026-12-09 |
+| Tests (total / passed / failed) | 122 / 122 / 0 across 16 files | `npm run verify` | local | 2026-12-09 |
+| Coverage (statements / branches / functions / lines) | 92.96 / 87.23 / 93.18 / 93.55 % (`src/domain` 100% statements and lines) | `npm run verify` | local | 2026-12-09 |
+| Static gates (lint, format, headers, typecheck, knip) | 0 ESLint errors/warnings, Prettier clean, all file headers checked, strict `tsc` 0 errors, knip clean | `npm run verify` | local | 2026-12-09 |
+| Initial JS (gzip) | 1.82 kB landing (`/`), 113.84 kB workspace before a run (`/plan`) — limit 120 kB each | `npm run size` | build | 2026-12-09 |
 | Lighthouse 13.7.0 (`/` landing, mobile) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO · **100** Agentic Browsing (FCP 1.2 s, LCP 1.2 s, CLS 0, TBT 40 ms) | `npx lighthouse https://cueforge-app.vercel.app/` | production | 2026-12-09 |
 | Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0, TBT 0 ms) | `npx lighthouse https://cueforge-app.vercel.app/ --preset=desktop` | production | 2026-12-09 |
 | Crawlability discovery files | `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/.well-known/ard.json` all return HTTP 200 | `Invoke-WebRequest` | production | 2026-12-09 |

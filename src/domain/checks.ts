@@ -6,7 +6,7 @@
  */
 import type { EventInput } from "../schemas/event.js";
 import type { BudgetLine, Finding, ScheduleItem } from "../schemas/plan.js";
-import { contingencyOf, totalOf } from "./budget.js";
+import { contingencyOf, formatRupees as rupees, totalOf } from "./budget.js";
 import { MIN_CONTINGENCY_RATE, MIN_FOOD_SHARE_OF_FLOOR, PER_GUEST_FLOOR } from "./profiles.js";
 import type { TaskDraft } from "./templates.js";
 import { checklistChecks, scheduleChecks } from "./checks-timing.js";
@@ -32,8 +32,6 @@ export const REPAIRABLE_RULES = new Set([
   "schedule.in-window",
   "checklist.mandatory",
 ]);
-
-const rupees = (value: number): string => `₹${value.toLocaleString("en-IN")}`;
 
 /**
  * Builds a finding; a passing check is recorded too, so the user sees what was verified.

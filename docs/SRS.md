@@ -110,7 +110,7 @@ Target: a typical plan in 4–5 Gemini calls, at most 7 with revisions, ≤ 15 s
 **Tokens:** short system prompts; ids, numbers and enums instead of prose; compact zod → JSON schema with enums and
 max lengths. maxOutputTokens: Mastermind ~400, each Workhorse section ~800, DA review ~400, revision patch ~300.
 temperature 0.2, JSON mode with responseJsonSchema, thinking disabled where the installed SDK types allow it. User free
-text capped at 300 chars and fenced as untrusted.
+text capped at 800 chars and fenced as untrusted.
 
 **Models:** gemini-*-flash-lite for every agent; retry once on the next model in GEMINI_MODELS only on schema failure
 or overload. Key pool rotation across GEMINI_API_KEYS with cooldown on 429.

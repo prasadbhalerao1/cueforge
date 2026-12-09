@@ -88,7 +88,7 @@ export const schedulePrompt: PromptModule<SectionInput, ScheduleOutput> = {
   maxOutputTokens: 800,
   system: [
     role,
-    "Draft the event-day timeline as 3-12 blocks with 24-hour HH:MM start and end inside the event hours.",
+    "Draft the event-day timeline as 3-12 blocks with 24-hour HH:MM start and end inside the event hours, incorporating any sessions or timing wishes in the organiser notes.",
     ...tail,
   ].join("\n"),
   buildUser: user,

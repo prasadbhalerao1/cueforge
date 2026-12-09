@@ -8,6 +8,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { api } from "./api-client.ts";
+import { fest } from "../test/fixtures.ts";
 
 const server = setupServer();
 beforeAll(() => {
@@ -37,5 +38,23 @@ describe("api client", () => {
   ])("turns %s into a coded error", async (_name, reply, code) => {
     server.use(http.get("*/api/health", reply));
     await expect(api.health()).rejects.toMatchObject({ code });
+  });
+
+  it("turns a malformed NDJSON stream line into BAD_RESPONSE", async () => {
+    server.use(
+      http.post(
+        "*/api/plan",
+        () =>
+          new HttpResponse("{broken-json\n", {
+            headers: { "content-type": "application/x-ndjson" },
+          }),
+      ),
+    );
+    await expect(
+      api.streamPlan(fest(), {
+        signal: new AbortController().signal,
+        onEvent: () => undefined,
+      }),
+    ).rejects.toMatchObject({ code: "BAD_RESPONSE" });
   });
 });

@@ -6,6 +6,7 @@
  * A11y: each step is a headed section; errors use role="alert"; the plan heading takes focus when ready.
  */
 import { lazy, Suspense } from "react";
+import { Button } from "../../components/ui/Button.tsx";
 import { AgentTheatre } from "../agent-theatre/AgentTheatre.tsx";
 import { InstantFacts } from "../instant/InstantFacts.tsx";
 import { PlanForm } from "../plan-form/PlanForm.tsx";
@@ -88,6 +89,17 @@ export function Planner({ today }: PlannerProps) {
         {gated && input && <GateNotice guests={input.guests} onForce={force} />}
         {result && input && (
           <ChunkErrorBoundary>
+            {restored && run.status === "idle" && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm"
+              >
+                <span className="text-ink-muted">Restored your saved plan from this browser.</span>
+                <Button type="button" variant="secondary" onClick={remove}>
+                  Start a fresh event
+                </Button>
+              </div>
+            )}
             <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>
               <PlanView result={result} input={input} today={today} onDelete={remove} />
             </Suspense>

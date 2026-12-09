@@ -6,7 +6,11 @@
  */
 import type { z } from "zod";
 import { ErrorBodySchema } from "../schemas/common.ts";
-import type { EventInput } from "../schemas/event.ts";
+import {
+  BriefParseResponseSchema,
+  type BriefParseResponse,
+  type EventInput,
+} from "../schemas/event.ts";
 import { HealthResponseSchema, type HealthResponse } from "../schemas/health.ts";
 import { StreamEventSchema, type StreamEvent } from "../schemas/stream.ts";
 
@@ -71,6 +75,19 @@ async function failure(response: Response): Promise<ApiError> {
 }
 
 /**
+ * Parses a single NDJSON line without throwing SyntaxError on truncated input.
+ * @param line - Raw NDJSON line.
+ * @returns Parsed JSON value or undefined.
+ */
+function parseJsonLine(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Streams a plan: each NDJSON line is validated and handed to `onEvent` as soon as it arrives.
  * @param input - Validated event.
  * @param options - Abort signal and event callback.
@@ -102,7 +119,7 @@ async function streamPlan(
     const lines = buffer.split(NEWLINE);
     buffer = lines.pop() ?? "";
     for (const line of lines.filter(Boolean)) {
-      const parsed = StreamEventSchema.safeParse(JSON.parse(line));
+      const parsed = StreamEventSchema.safeParse(parseJsonLine(line));
       if (!parsed.success) throw new ApiError("BAD_RESPONSE", BAD_RESPONSE);
       options.onEvent(parsed.data);
     }
@@ -113,5 +130,12 @@ async function streamPlan(
 export const api = {
   health: (signal?: AbortSignal): Promise<HealthResponse> =>
     request("/api/health", HealthResponseSchema, signal ? { signal } : {}),
+  parseBrief: (brief: string, signal?: AbortSignal): Promise<BriefParseResponse> =>
+    request("/api/parse-brief", BriefParseResponseSchema, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ brief }),
+      ...(signal ? { signal } : {}),
+    }),
   streamPlan,
 };

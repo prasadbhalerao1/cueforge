@@ -5,7 +5,13 @@
  * Why: cheap, exact fixes need no LLM call (SRS §11); only judgement calls are sent back to Workhorse.
  */
 import type { BudgetCategory, Finding, MandatoryTag } from "../schemas/plan.js";
-import { CATEGORY_LABELS, contingencyOf, fitToBudget, totalOf } from "./budget.js";
+import {
+  CATEGORY_LABELS,
+  contingencyOf,
+  fitToBudget,
+  formatRupees as rupees,
+  totalOf,
+} from "./budget.js";
 import type { CheckContext, Draft } from "./checks.js";
 import { MIN_FOOD_SHARE_OF_FLOOR, PER_GUEST_FLOOR } from "./profiles.js";
 import { repack } from "./schedule.js";
@@ -20,8 +26,6 @@ export interface RepairResult {
 
 /** Optional spending cut first when food is short, least essential first. */
 const CUT_ORDER: BudgetCategory[] = ["decor", "prizes", "publicity", "sound", "logistics", "venue"];
-
-const rupees = (value: number): string => `₹${value.toLocaleString("en-IN")}`;
 
 const fix = (rule: string, message: string): Finding => ({
   id: `fix:${rule}`,

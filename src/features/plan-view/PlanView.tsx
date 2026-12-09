@@ -13,9 +13,10 @@ import type { EventInput } from "../../schemas/event.ts";
 import type { PlanEvent } from "../../schemas/stream.ts";
 import { InstantFacts } from "../instant/InstantFacts.tsx";
 import { ChecksView } from "./ChecksView.tsx";
+import { ChecklistView } from "./ChecklistView.tsx";
 import { ExportBar } from "./ExportBar.tsx";
 import { PlanSummary } from "./PlanSummary.tsx";
-import { BudgetView, ChecklistView, ScheduleView } from "./SectionViews.tsx";
+import { BudgetView, ScheduleView } from "./SectionViews.tsx";
 import { WhatIf } from "./WhatIf.tsx";
 
 /** Props for {@link PlanView}. */

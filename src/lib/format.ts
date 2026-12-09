@@ -4,6 +4,7 @@
  * Does not: compute any amount (src/domain does).
  * Why: one formatter keeps every figure consistent across tabs, exports and messages.
  */
+import { formatRupees } from "../domain/budget.ts";
 import { formatMinutes } from "../domain/time.ts";
 
 /**
@@ -12,7 +13,7 @@ import { formatMinutes } from "../domain/time.ts";
  * @returns e.g. "₹1,50,000".
  */
 export function rupees(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return formatRupees(amount);
 }
 
 /**

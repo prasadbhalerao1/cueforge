@@ -2,7 +2,7 @@
  * @file Token-bucket rate limiter keyed by client, with a bounded number of tracked clients.
  * Owns: refill arithmetic, consumption and the Retry-After estimate.
  * Does not: identify clients (the middleware does) or share state across instances.
- * Why: protects GitHub and Gemini quotas from floods; an LRU bound means an attacker rotating IPs cannot
+ * Why: protects shared Gemini quotas from floods; an LRU bound means an attacker rotating IPs cannot
  * exhaust memory.
  */
 import { LruCache } from "./lru-cache.js";

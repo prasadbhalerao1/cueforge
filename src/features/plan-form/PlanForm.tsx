@@ -1,12 +1,13 @@
 /**
- * @file The event form: type, date, budget, guests, timing, venue, team and notes, plus example tickets.
+ * @file The event form: rough-brief converter, demo loader, and validated structured fields.
  * Owns: form state as text and turning it into a validated EventInput (same zod schema as the API).
  * Does not: plan or check anything (agents and src/domain do).
- * States: empty, filled from an example, field errors. A11y: native controls, labels, errors via aria-describedby,
- * focus moves to the first invalid field on submit.
+ * States: neutral blank defaults, loaded demo, brief-extracted, field errors.
+ * A11y: native controls, labels, errors via aria-describedby, focus moves to the first invalid field on submit.
  */
 import { useState, type SyntheticEvent } from "react";
 import { Button } from "../../components/ui/Button.tsx";
+import { addDays } from "../../domain/time.ts";
 import {
   EVENT_LIMITS,
   EVENT_TYPES,
@@ -14,6 +15,7 @@ import {
   EventInputSchema,
   type EventInput,
 } from "../../schemas/event.ts";
+import { BriefBox } from "./BriefBox.tsx";
 import { buildExamples } from "./examples.ts";
 import { FormFields, isFieldKey, type FormValues } from "./FormFields.tsx";
 
@@ -26,6 +28,7 @@ export interface PlanFormProps {
 }
 
 const NUMERIC = ["budget", "guests", "durationHours", "teamSize"] as const;
+const DEFAULT_DAYS_OUT = 14;
 
 /**
  * Converts an input to form text.
@@ -69,15 +72,32 @@ function parse(
 }
 
 /**
+ * Neutral starting input when no demo or saved session is loaded.
+ * @param today - Today's date.
+ * @returns Valid neutral EventInput.
+ */
+function blankInput(today: string): EventInput {
+  return {
+    eventType: "other",
+    date: addDays(today, DEFAULT_DAYS_OUT),
+    budget: 10_000,
+    guests: 20,
+    startTime: "10:00",
+    durationHours: 3,
+    venue: "indoor",
+    teamSize: 2,
+    notes: "",
+  };
+}
+
+/**
  * Event form.
  * @param props - Today, initial input, busy flag and submit handler.
  * @returns Form markup.
  */
 export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
   const examples = buildExamples(today);
-  const [values, setValues] = useState<FormValues>(() =>
-    toValues(initial ?? examples[0]?.input ?? blankInput(today)),
-  );
+  const [values, setValues] = useState<FormValues>(() => toValues(initial ?? blankInput(today)));
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,23 +112,42 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
         Your event
       </h2>
       <fieldset className="mt-3">
-        <legend className="text-sm text-ink-muted">Try an example (fills the form):</legend>
+        <legend className="text-sm text-ink-muted">Load a demo (optional — fills the form):</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          {examples.map((example) => (
-            <button
-              key={example.id}
-              type="button"
-              onClick={() => {
-                setValues(toValues(example.input));
-              }}
-              className="min-h-11 rounded-lg border border-dashed border-border px-3 py-2 text-left transition-colors duration-150 hover:border-accent"
-            >
-              <span className="block font-medium">{example.title}</span>
-              <span className="block text-xs text-ink-muted">{example.summary}</span>
-            </button>
-          ))}
+          {examples.map((example) => {
+            const active =
+              values.eventType === example.input.eventType &&
+              values.notes === example.input.notes &&
+              values.budget === String(example.input.budget);
+            return (
+              <button
+                key={example.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setValues(toValues(example.input));
+                  setErrors({});
+                }}
+                className={`min-h-11 rounded-lg border px-3 py-2 text-left transition-colors duration-150 hover:border-accent ${
+                  active ? "border-accent bg-bg/60" : "border-dashed border-border"
+                }`}
+              >
+                <span className="block font-medium">{example.title}</span>
+                <span className="block text-xs text-ink-muted">{example.summary}</span>
+              </button>
+            );
+          })}
         </div>
       </fieldset>
+      <BriefBox
+        today={today}
+        maxNotes={EVENT_LIMITS.maxNotes}
+        busy={busy}
+        onApply={(event) => {
+          setValues(toValues(event));
+          setErrors({});
+        }}
+      />
       <FormFields
         values={values}
         errors={errors}
@@ -132,23 +171,4 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
       </Button>
     </form>
   );
-}
-
-/**
- * Blank input used only if no example exists.
- * @param today - Today's date.
- * @returns Event input.
- */
-function blankInput(today: string): EventInput {
-  return {
-    eventType: "other",
-    date: today,
-    budget: 10_000,
-    guests: 20,
-    startTime: "10:00",
-    durationHours: 3,
-    venue: "indoor",
-    teamSize: 2,
-    notes: "",
-  };
 }

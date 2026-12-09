@@ -20,6 +20,7 @@ import { rateLimit } from "./middleware/rate-limit.js";
 import { geminiTransport, type LlmTransport } from "./adapters/gemini.js";
 import { createTracer } from "./adapters/langfuse.js";
 import { AiPool } from "./ai/pool.js";
+import { briefHandler } from "./routes/brief.js";
 import { planHandler } from "./routes/plan.js";
 import { PlanService } from "./services/plan.js";
 
@@ -55,11 +56,18 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.use("/api/*", bodyLimits());
   app.use("/api/*", rateLimit(new RateLimiter(deps.config.RATE_LIMIT_PER_MIN, deps.now), "api"));
 
+  const pool = createPool(deps);
+  const aiLimit = rateLimit(new RateLimiter(deps.config.PLAN_RATE_LIMIT_PER_MIN, deps.now), "ai");
   app.post(
     "/api/plan",
-    rateLimit(new RateLimiter(deps.config.PLAN_RATE_LIMIT_PER_MIN, deps.now), "plan"),
-    planHandler({ service: planService(deps), logger: deps.logger, now: deps.now }),
+    aiLimit,
+    planHandler({
+      service: planService(deps, pool),
+      logger: deps.logger,
+      now: deps.now,
+    }),
   );
+  app.post("/api/parse-brief", aiLimit, briefHandler({ pool, now: deps.now }));
   app.get("/api/health", (c) => {
     const body: HealthResponse = {
       status: "ok",
@@ -77,18 +85,28 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
 }
 
 /**
- * Wires the plan service: key pool, tracer and cache live as long as the server instance.
+ * Builds the shared AI key/model pool.
  * @param deps - App dependencies.
- * @returns Plan service.
+ * @returns Configured AI pool.
  */
-function planService(deps: AppDeps): PlanService {
+function createPool(deps: AppDeps): AiPool {
   const { config } = deps;
-  const pool = new AiPool(deps.transport ?? geminiTransport, {
+  return new AiPool(deps.transport ?? geminiTransport, {
     keys: config.GEMINI_API_KEYS,
     models: config.GEMINI_MODELS,
     dailyLimit: config.AI_DAILY_CALL_LIMIT,
     now: deps.now,
   });
+}
+
+/**
+ * Wires the plan service: key pool, tracer and cache live as long as the server instance.
+ * @param deps - App dependencies.
+ * @param pool - Shared AI pool.
+ * @returns Plan service.
+ */
+function planService(deps: AppDeps, pool: AiPool): PlanService {
+  const { config } = deps;
   const trace = createTracer({
     host: config.LANGFUSE_HOST,
     publicKey: config.LANGFUSE_PUBLIC_KEY,

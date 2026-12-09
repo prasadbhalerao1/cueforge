@@ -1,6 +1,6 @@
 /**
  * @file Validated server configuration derived from environment variables.
- * Owns: parsing process.env with zod, defaults, and feature flags {github, ai, tracing}.
+ * Owns: parsing process.env with zod, defaults, and feature flags {ai, tracing}.
  * Does not: read files or print values (secrets never leave this module except to the adapters that need them).
  * Why: the API must fail fast on malformed config but keep working in documented degraded modes when optional
  * secrets are absent (CLAUDE.md §8).
@@ -43,7 +43,7 @@ export type Config = ReturnType<typeof buildConfig>;
  * @param env - Usually `process.env`; tests pass a plain object.
  * @returns Validated config.
  * @throws {z.ZodError} When a present variable is malformed.
- * @example buildConfig({ GITHUB_TOKEN: "x" }).features.github // true
+ * @example buildConfig({ GEMINI_API_KEYS: "k1" }).features.ai // true
  */
 export function buildConfig(env: Record<string, string | undefined>) {
   const parsed = EnvSchema.parse(env);

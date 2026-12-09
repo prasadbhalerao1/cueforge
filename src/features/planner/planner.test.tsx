@@ -28,6 +28,13 @@ const EVENTS: StreamEvent[] = [
   {
     type: "step",
     agent: "mastermind",
+    status: "working",
+    text: "Breaking the event into steps…",
+    mode: "ai",
+  },
+  {
+    type: "step",
+    agent: "mastermind",
     status: "done",
     text: "Assigned schedule, budget, checklist.",
     mode: "ai",
@@ -81,17 +88,26 @@ describe("Planner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
     expect(screen.getByRole("heading", { name: "At a glance" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Your plan is ready" })).toBeInTheDocument();
+    expect(screen.queryByText("Breaking the event into steps…")).not.toBeInTheDocument();
     expect(screen.getByText(/Sent back to Workhorse/)).toBeInTheDocument();
+    expect(screen.getByText("Sent back ×1")).toBeInTheDocument();
     expect(screen.getAllByText(/Auto-fixed/)[0]).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "checks" }));
     expect(screen.getByRole("heading", { name: /Verified checks \(/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Guests:/), { target: { value: "600" } });
     expect(screen.getByText(/Now failing/)).toBeInTheDocument();
     await expectAccessible(container);
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.queryByText(/Now failing/)).not.toBeInTheDocument();
     expect(localStorage.getItem("cueforge.session")).not.toBeNull();
     for (const tab of ["schedule", "checklist", "quantities", "budget"]) {
       fireEvent.mouseDown(screen.getByRole("tab", { name: tab }));
     }
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "checklist" }));
+    const firstBox = screen.getAllByRole("checkbox")[0];
+    if (firstBox) fireEvent.click(firstBox);
+    expect(screen.getByText(/1 of \d+ tasks checked off/)).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "budget" }));
     expect(screen.getByRole("table", { name: "Budget split" })).toBeInTheDocument();
     const createObjectURL = vi.fn(() => "blob:x");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
@@ -106,6 +122,7 @@ describe("Planner", () => {
 
   it("gates an impossible budget with trade-offs before calling the agents", () => {
     render(<Planner today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: /Tech fest/ }));
     fireEvent.change(screen.getByLabelText("Budget (₹)"), { target: { value: "5000" } });
     fireEvent.change(screen.getByLabelText("Guests"), { target: { value: "500" } });
     fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
@@ -148,5 +165,26 @@ describe("Planner", () => {
     localStorage.setItem("cueforge.session", "{broken");
     render(<Planner today={TODAY} />);
     expect(screen.getByRole("heading", { name: "Your event" })).toBeInTheDocument();
+  });
+
+  it("converts a rough event brief into structured form fields", async () => {
+    server.use(
+      http.post("*/api/parse-brief", () =>
+        HttpResponse.json({
+          source: "ai",
+          event: fest({ eventType: "workshop", budget: 22_000, guests: 55, notes: "AI lab." }),
+        }),
+      ),
+    );
+    render(<Planner today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: "Convert to structured fields" }));
+    expect(screen.getByText("Write a short description of your event.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Start from a rough idea/), {
+      target: { value: "AI lab workshop for 55 students with 22k budget" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Convert to structured fields" }));
+    expect(await screen.findByText(/Converted with AI/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Budget (₹)")).toHaveValue(22_000);
+    expect(screen.getByLabelText("Guests")).toHaveValue(55);
   });
 });

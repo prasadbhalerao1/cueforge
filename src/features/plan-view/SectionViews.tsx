@@ -1,11 +1,9 @@
 /**
- * @file Schedule timeline, budget split and checklist countdown views of a plan.
- * Owns: presenting each section as a readable document (with a table/list alternative for the bar).
- * Does not: compute amounts, dates or checks (src/domain does).
- * States: populated (plans always have content). A11y: lists and tables with headers, the stacked bar is decorative
- * and duplicated by the table, late tasks say "late" in words.
+ * @file Schedule timeline and budget split views of a plan.
+ * Owns: presenting schedule and budget sections as a readable document (with a table alternative for the bar).
+ * Does not: compute amounts or times (src/domain does).
+ * States: populated (plans always have content). A11y: list and table with headers; stacked bar is decorative.
  */
-import { countdownLabel } from "../../domain/checklist.ts";
 import { totalOf } from "../../domain/budget.ts";
 import { rupees, timeRange } from "../../lib/format.ts";
 import type { Plan } from "../../schemas/plan.ts";
@@ -98,31 +96,5 @@ export function BudgetView({ plan }: { plan: Plan }) {
         </tbody>
       </table>
     </div>
-  );
-}
-
-/**
- * Checklist as a countdown to the event.
- * @param props - Plan and event date.
- * @param props.plan - Plan to show.
- * @param props.eventDate - Event date.
- * @returns Task list.
- */
-export function ChecklistView({ plan, eventDate }: { plan: Plan; eventDate: string }) {
-  return (
-    <ul className="divide-y divide-border">
-      {plan.checklist.map((task) => (
-        <li key={task.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
-          <span className="w-14 shrink-0 font-mono text-sm font-semibold text-accent tabular-nums">
-            {countdownLabel(task, eventDate)}
-          </span>
-          <span className="min-w-44 flex-1 font-medium">{task.title}</span>
-          <span className="text-sm text-ink-muted">
-            <span className="font-mono tabular-nums">{task.dueDate}</span> · {task.owner}
-            {task.late && <strong className="ml-2 text-danger">Late: start today</strong>}
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

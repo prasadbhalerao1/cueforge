@@ -12,6 +12,7 @@ import { AGENTS, AGENT_LABELS, type AgentId, type StreamEvent } from "../../sche
 import { Button } from "../../components/ui/Button.tsx";
 import { AGENT_META } from "./agent-meta.ts";
 import { LaneEntry } from "./LaneEntry.tsx";
+import { PipelineStrip } from "./PipelineStrip.tsx";
 import type { RunStatus } from "./use-plan-run.ts";
 
 /** Most plans finish in 10–15 s (measured); past this the caption says the AI is slow. */
@@ -46,6 +47,22 @@ export interface AgentTheatreProps {
 function laneOf(event: StreamEvent): AgentId | undefined {
   if (event.type === "step") return event.agent;
   return event.type === "sent-back" || event.type === "fixed" ? "devils-advocate" : undefined;
+}
+
+/**
+ * Hides transient "working" lines once a later completed step arrives or the run ends.
+ * @param entries - Events belonging to one agent lane.
+ * @param running - Whether the run is still active.
+ * @returns Entries to display.
+ */
+function visibleEntries(entries: StreamEvent[], running: boolean): StreamEvent[] {
+  return entries.filter((entry, index) => {
+    if (entry.type !== "step" || entry.status !== "working") return true;
+    if (!running) return false;
+    return !entries
+      .slice(index + 1)
+      .some((later) => later.type === "step" && later.status === "done");
+  });
 }
 
 /**
@@ -115,9 +132,11 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
       <p aria-live="polite" className="mt-2 min-h-6 text-sm">
         {caption}
       </p>
+      <PipelineStrip events={events} activeAgent={activeAgent} running={running} />
       <div className="mt-4 grid gap-3 xl:grid-cols-3">
         {AGENTS.map((agent) => {
-          const entries = events.filter((e) => laneOf(e) === agent);
+          const raw = events.filter((e) => laneOf(e) === agent);
+          const entries = visibleEntries(raw, running);
           return (
             <div
               key={agent}
@@ -133,7 +152,9 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
                   <LaneEntry key={index} event={entry} />
                 ))}
                 {entries.length === 0 && (
-                  <li className="text-sm text-ink-muted">{running ? "Waiting…" : "Idle"}</li>
+                  <li className="text-sm text-ink-muted">
+                    {raw.length > 0 ? "Stopped" : running ? "Waiting…" : "Idle"}
+                  </li>
                 )}
               </ol>
             </div>

@@ -2,7 +2,7 @@
  * @file Per-client rate limiting for expensive route groups.
  * Owns: deriving a privacy-preserving client key and returning 429 with Retry-After.
  * Does not: store raw IP addresses (only a hash prefix) or share counts across instances.
- * Why: GitHub and Gemini quotas are shared by every user; one client must not exhaust them.
+ * Why: Gemini quotas are shared across visitors; one client must not exhaust them.
  */
 import type { MiddlewareHandler } from "hono";
 import { AppError } from "../lib/app-error.js";
@@ -23,7 +23,7 @@ function clientAddress(header: (name: string) => string | undefined): string {
 /**
  * Creates a rate-limit middleware for one route group.
  * @param limiter - Token bucket for the group.
- * @param group - Group name included in the key (e.g. "github", "ai").
+ * @param group - Group name included in the key (e.g. "api", "ai").
  * @returns Middleware that throws RATE_LIMITED with Retry-After when the bucket is empty.
  */
 export function rateLimit(limiter: RateLimiter, group: string): MiddlewareHandler<AppEnv> {

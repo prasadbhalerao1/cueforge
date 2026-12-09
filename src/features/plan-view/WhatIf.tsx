@@ -29,11 +29,25 @@ export interface WhatIfProps {
 export function WhatIf({ base, value, changed, onChange }: WhatIfProps) {
   const guestsId = useId();
   const budgetId = useId();
+  const modified = value.guests !== base.guests || value.budget !== base.budget;
   return (
     <section aria-labelledby="whatif-title" className="rounded-lg border border-border p-4">
-      <h3 id="whatif-title" className="font-semibold">
-        What if?
-      </h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="whatif-title" className="font-semibold">
+          What if?
+        </h3>
+        {modified && (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(base);
+            }}
+            className="min-h-11 rounded-lg border border-border px-3 text-xs text-ink-muted transition-colors duration-150 hover:border-accent hover:text-ink"
+          >
+            Reset
+          </button>
+        )}
+      </div>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={guestsId} className="text-sm">

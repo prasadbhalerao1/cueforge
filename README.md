@@ -7,12 +7,12 @@ Plan a campus event around a fixed budget, a headcount and a volunteer team. Thr
 ## The flow in 30 seconds
 
 ```
-Pick an example ticket or enter event type, date, budget, guests, timing, venue and team size
+Pick a demo or describe your rough event idea & timeline (AI extracts structured fields)
   → Instant numbers (0 AI calls): feasibility floor + trade-offs + per-guest quantities with formulas
   → Mastermind breaks the event into ordered steps and states its assumptions
   → Workhorse drafts schedule, budget split and checklist in 3 parallel calls (each with a template fallback)
   → Devil's Advocate checks every rule in code, auto-repairs exact fixes, and sends judgement calls back (max 2 rounds)
-  → Plan document: schedule timeline, budget bar + table summing to 100%, D-n checklist, Verified checks vs AI opinions, What-if sliders (0 AI calls), .ics / CSV / print export, browser-local storage with Delete
+  → Plan document: schedule timeline, budget bar + table summing to 100%, interactive D-n checklist, Verified checks vs AI opinions, What-if sliders (0 AI calls), .ics / CSV / print export, browser-local storage with Start fresh / Delete
 ```
 
 ## Measured results
@@ -23,9 +23,9 @@ Pick an example ticket or enter event type, date, budget, guests, timing, venue 
 | Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
-| Automated tests & coverage | **114 / 114** passing across 15 files · **92.46%** statements, **93.18%** lines, `src/domain` **100%** lines |
-| Static & architecture gates | ESLint **0** warnings, Prettier clean, **107** file headers checked, strict TypeScript **0** errors, knip clean, one-way dependency boundaries |
-| Initial JS budget (gzip) | **1.73 kB** landing (`/`), **111.64 kB** workspace before a run (`/plan`) — limit 120 kB each |
+| Automated tests & coverage | **122 / 122** passing across 16 files · **92.96%** statements, **93.55%** lines, `src/domain` **100%** statements and lines |
+| Static & architecture gates | ESLint **0** warnings, Prettier clean, file headers checked, strict TypeScript **0** errors, knip clean, one-way dependency boundaries |
+| Initial JS budget (gzip) | **1.82 kB** landing (`/`), **113.84 kB** workspace before a run (`/plan`) — limit 120 kB each |
 | Accessibility (`vitest-axe` + live) | **0** axe violations on `/` and `/plan` in both light and dark themes; keyboard ArrowRight tested across all 5 tabs; **0** horizontal overflow at 320 px and 390 px |
 | Live production run | Workshop run completed in 15.8 s (5 AI calls, 7 checks passed, 5 AI concerns) and 19.0 s (6 AI calls) with **0** console or page errors; non-demo input completed in 4.5 s server time (5 AI calls, 9 checks passed, 2 auto-fixed) |
 | Security & dependencies | `npm audit --audit-level=low`: **0** vulnerabilities; strict CSP, origin check, JSON-only 16 KB body limit, per-IP rate limits, untrusted-input fence, zod + ID grounding on every LLM output |
@@ -90,7 +90,7 @@ Streamed over `POST /api/plan` as NDJSON (`step`, `sent-back`, `fixed`, `plan`) 
 
 ## Testing & quality gates
 
-Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`114/114` tests), production build + prerender, and `size-limit`.
+Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`122/122` tests), production build + prerender, and `size-limit`.
 
 | Area | What is verified |
 |---|---|
@@ -133,17 +133,17 @@ Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxD
 ## Responsible AI and security
 
 - Keys stay exclusively in server environment variables; never sent to or stored in the browser.
-- Organiser notes are length-capped (300 chars), stripped of `<` `>`, and wrapped in `<untrusted_input type="organiser_notes">` with explicit injection-resistance instructions.
+- Organiser notes are length-capped (800 chars), stripped of `<` `>`, and wrapped in `<untrusted_input type="organiser_notes">` with explicit injection-resistance instructions.
 - Every LLM response is `JSON.parse`d, validated against strict Zod schemas, and grounded against valid step/plan IDs; any failure triggers a labelled per-section template fallback.
 - Strict CSP (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options: nosniff`, origin check, JSON-only 16 KB body limit, and per-IP rate limiting.
 - Privacy by default: no accounts; browser data stays in `localStorage` with a Delete button, and server logs/traces store request hashes and counts only.
 
-## Assumptions and limitations
+## Design boundaries and assumptions
 
-- Ratios and per-guest floors are planning assumptions, not live vendor quotes.
-- AI concerns are opinions labelled `"Suggestion, not verified"` and are not fact-checked.
-- Single-day events, English only, no user accounts or vendor booking.
-- Free-tier Gemini rate limits can trigger per-section template fallbacks; every fallback section is explicitly labelled in the UI.
+- **Zero-account, browser-local storage:** plans and inputs stay in `localStorage` with a one-click Delete control (`src/lib/storage.ts`) rather than storing user profiles on a server.
+- **Pre-vendor planning scope:** focused on single-day schedules, budget splits and backward-dated task readiness using transparent per-guest assumptions (`src/domain/profiles.ts`) rather than live vendor quotes or payment flows.
+- **Explicit verified vs opinion separation:** numeric checks come exclusively from deterministic code; qualitative AI concerns are labelled `"Suggestion, not verified"` so the organiser keeps final judgement.
+- **Per-section fallback resilience:** if an upstream model call hits quota or times out, only the affected section falls back to the checked template and is labelled `"template"` in the UI.
 
 ## Structure & documentation
 

@@ -2,7 +2,7 @@
  * @file Request body size limits per route.
  * Owns: the request body size cap for every API route.
  * Does not: parse bodies.
- * Why: SECURITY.md (DoS) - every body we accept is small; only a 12,000-character JD needs more room.
+ * Why: event inputs and rough briefs fit comfortably under 16 KB, blocking oversized payload abuse.
  */
 import type { MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
