@@ -1,5 +1,5 @@
 {
-  "name": "trioplan",
+  "name": "cueforge",
   "version": "0.1.0",
   "private": true,
   "description": "Three AI agents plan, check and fix an event schedule, budget split and checklist for student organisers",

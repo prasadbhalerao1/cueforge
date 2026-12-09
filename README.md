@@ -1,4 +1,4 @@
-# TrioPlan
+# Cueforge
 
 **<One-line value for a specific user.>** Live: <URL> · CI: ![CI](https://github.com/<user>/<repo>/actions/workflows/ci.yml/badge.svg)
 

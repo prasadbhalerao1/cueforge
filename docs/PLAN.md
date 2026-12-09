@@ -1,4 +1,4 @@
-# PLAN: TrioPlan (Agent Trio AI Event Planner)
+# PLAN: Cueforge (Agent Trio AI Event Planner)
 
 **One line:** three agents draft your event plan; every Devil's Advocate finding is either proven by code with the
 numbers or labelled as AI opinion, and the plan comes back dated, sized to your guests and ready to hand out.

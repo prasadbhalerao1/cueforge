@@ -1,9 +1,9 @@
-# CLAUDE.md - Engineering rulebook for TrioPlan
+# CLAUDE.md - Engineering rulebook for Cueforge
 
 Read fully before touching code. Binding for every human and AI contributor. Then read `docs/SRS.md`, `docs/PLAN.md`.
 
 ## 1. Product in one paragraph
-TrioPlan helps a student organiser planning a college fest, workshop or party on a fixed budget to get a schedule,
+Cueforge helps a student organiser planning a college fest, workshop or party on a fixed budget to get a schedule,
 budget split and checklist that are checked and ready to use. Today they plan in chats and spreadsheets and it fails
 because overspending, clashing timings and forgotten items show up too late. The user gives event type, date, budget,
 guests; deterministic code computes totals, times, quantities, due dates and checks; the LLM only drafts items and
