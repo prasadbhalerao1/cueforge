@@ -14,7 +14,27 @@ flowchart LR
 ```
 
 ## Request flow
-<FILL: one numbered list for the main user journey>
+1. The organiser fills the form or picks an example ticket. `EventInputSchema` (shared zod) validates it in the browser.
+2. The browser shows code-computed facts at once: `checkFeasibility` (gate + trade-offs) and `quantities`.
+3. `POST /api/plan` passes origin, JSON-only, 16 KB body limit and a per-IP plan rate limit, then the same schema and a
+   "date not in the past" check (today in Asia/Kolkata).
+4. `PlanService` returns a cached plan for identical input, otherwise runs the LangGraph `StateGraph`:
+   `mastermind` → `workhorse` (schedule, budget, checklist in parallel; each falls back to the template alone) →
+   `devilsAdvocate` (all `runChecks` rules, then `repairDraft` for budget, times and mandatory tasks) →
+   back to `revise` (a Workhorse budget patch) when a blocking issue needs judgement, at most 2 times →
+   `finalize` (`rebalanceFood` if still short, one AI risk review grounded to plan item ids, `finalizePlan`).
+5. Every node emits typed events (`step`, `sent-back`, `fixed`, `plan`) streamed as NDJSON; the UI validates each
+   line with `StreamEventSchema` and fills the agent lanes.
+6. The plan is saved to localStorage (versioned, validated on load). What-if sliders call `whatIf` in the browser:
+   zero AI calls.
+7. After the plan, one OTLP batch goes to Langfuse: prompt id/version, model, latency, tokens, verdict; input as a hash.
+
+```mermaid
+flowchart LR
+  S((start)) --> M[mastermind] --> W[workhorse x3 parallel] --> D[devilsAdvocate: code checks + repair]
+  D -- blocking issue needs judgement, revisions < 2 --> R[revise: budget patch] --> D
+  D -- otherwise --> F[finalize: last repair + AI review] --> E((plan))
+```
 
 ## Boundaries enforced by tests
 `server/architecture.test.ts` fails CI if `src/domain` uses I/O, React, the clock or randomness; if the UI imports

@@ -12,3 +12,4 @@
 | D-008 | Langfuse over its OTLP/HTTP endpoint with plain `fetch` | Langfuse SDK / LangChain callback | No SDK in the cold start; traces carry prompt id, model, latency, tokens and verdict only (no user text). The legacy ingestion endpoint returned 410, so OTLP is the supported path. |
 | D-009 | Shared `src/domain` and `src/schemas` use `.js` import extensions | `.ts` extensions like the UI | The server imports them and runs as Node ESM on Vercel. |
 | D-010 | Stay on Vercel | Google Cloud Run | Already deployed with git-push deploys and a 60 s streaming function; moving would cost time with no scoring gain. |
+| D-011 | `NODEJS_HELPERS=0` on Vercel | Re-serialising `req.body` in `api/index.ts` | Vercel's Node helpers consumed POST bodies before Hono read them, so `/api/plan` hung until the 60 s timeout (seen in production 2026-12-09); turning the helpers off lets `@hono/node-server` read the raw stream. |
