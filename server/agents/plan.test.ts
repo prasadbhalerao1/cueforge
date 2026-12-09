@@ -136,9 +136,9 @@ async function plan(transport: LlmTransport, options: { body?: unknown; keys?: s
 describe("agent graph", () => {
   it("sends short food back, applies Workhorse's patch and keeps only grounded AI concerns", async () => {
     const { events, final } = await plan(fake());
-    expect(
-      events.filter((e) => e.type === "sent-back").map((e) => e.type === "sent-back" && e.rule),
-    ).toEqual(["budget.food-per-guest"]);
+    expect(events.flatMap((e) => (e.type === "sent-back" ? [e.rule] : []))).toEqual([
+      "budget.food-per-guest",
+    ]);
     expect(final?.stats).toMatchObject({ aiCalls: 6, revisions: 1, cached: false });
     expect(final?.plan.source).toBe("ai");
     expect(final?.plan.findings.filter((f) => f.lane === "ai").map((f) => f.itemId)).toEqual([

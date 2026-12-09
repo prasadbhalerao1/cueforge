@@ -26,7 +26,7 @@ describe("App shell", () => {
   it("shows the service as ready and passes axe", async () => {
     server.use(
       http.get("*/api/health", () =>
-        HttpResponse.json({ status: "ok", version: "0.1.0", ai: true }),
+        HttpResponse.json({ status: "ok", version: "0.1.0", ai: true, tracing: true }),
       ),
     );
     const { container } = render(<App />);
