@@ -135,7 +135,23 @@ Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings
 
 Production screenshots captured from `https://cueforge-app.vercel.app` on `2026-12-09`:
 
-- [Landing (`/`)](docs/screenshots/landing.png) · [Agent theatre](docs/screenshots/theatre.png) · [Schedule](docs/screenshots/schedule.png) · [Budget](docs/screenshots/budget.png) · [Checklist](docs/screenshots/checklist.png) · [Checks](docs/screenshots/checks.png) · [Quantities](docs/screenshots/quantities.png) · [Mobile 390 px](docs/screenshots/mobile-390.png) · [Mobile 320 px](docs/screenshots/mobile-320.png)
+**Landing (`/`)**
+
+![Cueforge landing page with a sample workshop run sheet and an example review round](docs/screenshots/landing.png)
+
+**The three agents at work (`/plan`)**
+
+![Mastermind, Workhorse and Devil's Advocate lanes streaming their steps live](docs/screenshots/theatre.png)
+
+| Schedule | Budget | Checklist |
+|---|---|---|
+| ![Timed schedule with no clashing blocks](docs/screenshots/schedule.png) | ![Budget split in rupees summing exactly to the cap](docs/screenshots/budget.png) | ![Backward-dated checklist with owners and due dates](docs/screenshots/checklist.png) |
+
+| Checks | Quantities | Mobile 320 px |
+|---|---|---|
+| ![Verified code checks with rule IDs next to labelled AI suggestions](docs/screenshots/checks.png) | ![Per-guest quantities with formulas](docs/screenshots/quantities.png) | ![Plan workspace at 320 px width with no horizontal overflow](docs/screenshots/mobile-320.png) |
+
+Also captured: [mobile at 390 px](docs/screenshots/mobile-390.png).
 
 ## Deployment & local setup
 
