@@ -6,6 +6,7 @@
  */
 import { Annotation } from "@langchain/langgraph";
 import type { Draft } from "../../src/domain/checks.js";
+import type { ShoppingDraft } from "../../src/domain/shopping.js";
 import type { Finding, Plan } from "../../src/schemas/plan.js";
 
 /** Graph state definition. */
@@ -14,8 +15,10 @@ export const PlanStateAnnotation = Annotation.Root({
   focus: Annotation<Record<string, string>>(),
   /** Current draft (sections may come from AI or the template). */
   draft: Annotation<Draft>(),
-  /** How many of the three sections the AI drafted. */
+  /** How many of the four Workhorse sections the AI drafted. */
   aiSections: Annotation<number>(),
+  /** Workhorse's shopping ideas; code sizes and prices them against the final budget. */
+  shopping: Annotation<ShoppingDraft[]>(),
   /** Latest code-check results. */
   findings: Annotation<Finding[]>(),
   /** Every fix code made, across rounds. */

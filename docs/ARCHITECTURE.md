@@ -15,7 +15,7 @@ flowchart LR
 
 ## Public page and workspace
 
-The build renders the landing HTML from the same React components used in development. The schedule preview uses the workshop template. Public links work before JavaScript loads. A small browser entry handles theme, connectivity and the review animation. Opening `/plan` loads React and the planner. Its static HTML introduces the agents while the workspace loads. Saved inputs and plans are read only in the browser.
+The build renders the landing HTML from the same React components used in development. The schedule preview uses the workshop template. Public links work before JavaScript loads. A small browser entry handles theme, connectivity and the review animation. Opening `/plan` (event setup) loads React and the planner. Starting a run moves to `/plan/run`, where the agents work and the plan opens; both URLs have prerendered HTML and Back returns to the form. Saved inputs and plans are read only in the browser.
 
 ## Request flow
 1. The organiser fills the form, picks an example ticket, or pastes a rough brief that `POST /api/parse-brief` turns
@@ -25,7 +25,7 @@ The build renders the landing HTML from the same React components used in develo
 3. `POST /api/plan` passes origin, JSON-only, 16 KB body limit and a per-IP plan rate limit, then the same schema and a
    "date not in the past" check (today in Asia/Kolkata).
 4. `PlanService` returns a cached plan for identical input, otherwise runs the LangGraph `StateGraph`:
-   `mastermind` → `workhorse` (schedule, budget, checklist in parallel; each falls back to the template alone) →
+   `mastermind` → `workhorse` (schedule, budget, checklist and shopping ideas in parallel; each falls back alone) →
    `devilsAdvocate` (all `runChecks` rules, then `repairDraft` for budget, times and mandatory tasks) →
    back to `revise` (a Workhorse budget patch) when a blocking issue needs judgement, at most 2 times →
    `finalize` (`rebalanceFood` if still short, one AI risk review grounded to plan item ids, `finalizePlan`).
@@ -37,7 +37,7 @@ The build renders the landing HTML from the same React components used in develo
 
 ```mermaid
 flowchart LR
-  S((start)) --> M[mastermind] --> W[workhorse x3 parallel] --> D[devilsAdvocate: code checks + repair]
+  S((start)) --> M[mastermind] --> W[workhorse x4 parallel] --> D[devilsAdvocate: code checks + repair]
   D -- blocking issue needs judgement, revisions < 2 --> R[revise: budget patch] --> D
   D -- otherwise --> F[finalize: last repair + AI review] --> E((plan))
 ```

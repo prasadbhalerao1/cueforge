@@ -66,7 +66,8 @@ export function usePlanRun(): PlanRun {
 
   const cancel = useCallback(() => {
     controller.current?.abort();
-    setStatus("cancelled");
+    // Only an in-flight run is "cancelled"; resetting after a finished or idle run returns to a clean idle state.
+    setStatus((s) => (s === "running" ? "cancelled" : "idle"));
   }, []);
 
   return { status, runId, events, result, error, start, cancel };

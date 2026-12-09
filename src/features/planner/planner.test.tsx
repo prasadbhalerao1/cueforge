@@ -14,6 +14,7 @@ import { finalizePlan, templateDraft } from "../../domain/plan-builder.ts";
 import type { StreamEvent } from "../../schemas/stream.ts";
 import { expectAccessible } from "../../test/axe.ts";
 import { TODAY, fest } from "../../test/fixtures.ts";
+import { saveSession } from "../../lib/storage.ts";
 import { Planner } from "./Planner.tsx";
 
 const input = fest({ date: "2027-01-22" });
@@ -23,7 +24,18 @@ const plan = finalizePlan(draft, {
   today: TODAY,
   findings: runChecks(draft, { input, today: TODAY }),
   source: "ai",
+  shopping: [
+    {
+      category: "food",
+      item: "Water bottles",
+      unit: "bottle",
+      basis: "per-guest",
+      perUnit: 2,
+      weight: 1,
+    },
+  ],
 });
+const STATS = { aiCalls: 5, revisions: 1, ms: 9000, cached: false };
 const EVENTS: StreamEvent[] = [
   {
     type: "step",
@@ -38,6 +50,7 @@ const EVENTS: StreamEvent[] = [
     status: "done",
     text: "Assigned schedule, budget, checklist.",
     mode: "ai",
+    items: ["Workhorse · schedule: keep talks before lunch", "Assumes: indoor hall booked"],
   },
   {
     type: "sent-back",
@@ -51,7 +64,7 @@ const EVENTS: StreamEvent[] = [
     rule: "budget.within-cap",
     message: "Rebalanced budget ₹52,400 → ₹50,000.",
   },
-  { type: "plan", plan, stats: { aiCalls: 5, revisions: 1, ms: 9000, cached: false } },
+  { type: "plan", plan, stats: STATS },
 ];
 const ndjson = (events: StreamEvent[]) => events.map((e) => JSON.stringify(e)).join("\n") + "\n";
 
@@ -83,11 +96,19 @@ describe("Planner", () => {
     );
     window.history.pushState({}, "", "/plan");
     const { container } = render(<Planner today={TODAY} />);
-    fireEvent.click(screen.getByRole("button", { name: /Workshop/ }));
+    // A demo click starts the agents and opens the run page.
     fireEvent.click(screen.getByRole("button", { name: /Tech fest/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
-    expect(screen.getByRole("heading", { name: "At a glance" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/plan/run");
+    expect(screen.getByRole("heading", { level: 1, name: "Your event plan" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Your plan is ready" })).toBeInTheDocument();
+    // Each agent shows what it produced, and the plan has run-of-show detail and a shopping list.
+    expect(screen.getAllByRole("list", { name: "What this step produced" }).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getAllByText(/Lead: Organiser 1/)[0]).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "shopping" }));
+    expect(screen.getByRole("table", { name: "Shopping list" })).toBeInTheDocument();
+    expect(screen.getByText("Water bottles")).toBeInTheDocument();
     expect(screen.queryByText("Breaking the event into steps…")).not.toBeInTheDocument();
     expect(screen.getByText(/Sent back to Workhorse/)).toBeInTheDocument();
     expect(screen.getByText("Sent back ×1")).toBeInTheDocument();
@@ -118,11 +139,14 @@ describe("Planner", () => {
     expect(createObjectURL).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole("button", { name: /Delete saved plan/ }));
     expect(localStorage.getItem("cueforge.session")).toBeNull();
+    // Deleting a finished plan resets the theatre instead of reporting a cancelled run.
+    expect(screen.queryByText(/Cancelled/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "The agents at work" })).not.toBeInTheDocument();
   });
 
   it("gates an impossible budget with trade-offs before calling the agents", () => {
     render(<Planner today={TODAY} />);
-    fireEvent.click(screen.getByRole("button", { name: /Tech fest/ }));
+    fireEvent.change(screen.getByLabelText("Event type"), { target: { value: "fest" } });
     fireEvent.change(screen.getByLabelText("Budget (₹)"), { target: { value: "5000" } });
     fireEvent.change(screen.getByLabelText("Guests"), { target: { value: "500" } });
     fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
@@ -159,6 +183,26 @@ describe("Planner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
     expect(await screen.findByText(/Too many requests/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("explains an empty run page and links back to setup", () => {
+    window.history.pushState({}, "", "/plan/run");
+    render(<Planner today={TODAY} />);
+    expect(screen.getByRole("heading", { name: "No event to plan yet" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Set up an event" }));
+    expect(window.location.pathname).toBe("/plan");
+    expect(screen.getByRole("heading", { level: 1, name: "Plan your event" })).toBeInTheDocument();
+  });
+
+  it("goes back to setup to edit and reopens the saved plan", () => {
+    saveSession({ input, result: { type: "plan", plan, stats: STATS }, today: TODAY });
+    window.history.pushState({}, "", "/plan/run");
+    render(<Planner today={TODAY} />);
+    expect(screen.getByText("Restored your saved plan from this browser.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit event" }));
+    expect(screen.getByLabelText("Guests")).toHaveValue(input.guests);
+    fireEvent.click(screen.getByRole("button", { name: "Open your plan" }));
+    expect(screen.getByRole("heading", { name: "Your plan is ready" })).toBeDefined();
   });
 
   it("ignores corrupted saved data", () => {

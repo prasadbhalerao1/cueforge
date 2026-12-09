@@ -2,7 +2,7 @@
  * @file One entry in an agent lane: a step, a "sent back" stamp or a code fix.
  * Owns: the visual language of the revision trail (working, done, sent back, fixed, template).
  * Does not: decide what happened (the stream does).
- * Why: a revision should show what changed and who requested it.
+ * Why: a revision should show what changed and who requested it, and a finished step shows what the agent produced.
  * States: working, done (AI or template), sent back, fixed. A11y: icon is decorative, the word carries the status.
  */
 import { CircleCheck, LoaderCircle, Undo2, Wrench } from "lucide-react";
@@ -70,6 +70,16 @@ export function LaneEntry({ event }: LaneEntryProps) {
         <RevisionText text={event.text} />
         {event.mode === "template" && event.status === "done" && (
           <span className="ml-1 rounded bg-bg px-1 text-xs text-ink-muted">template</span>
+        )}
+        {event.items && event.items.length > 0 && (
+          <ul
+            aria-label="What this step produced"
+            className="review mt-1.5 space-y-1 border-l-2 border-border pl-3 text-xs text-ink-muted"
+          >
+            {event.items.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
         )}
       </span>
     </li>

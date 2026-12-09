@@ -20,13 +20,17 @@ export const AGENT_LABELS: Record<AgentId, string> = {
   "devils-advocate": "Devil's Advocate",
 };
 
-/** An agent started or finished a step. */
+/** Most work items shown under one step; the full result is in the plan. */
+export const MAX_STEP_ITEMS = 12;
+
+/** An agent started or finished a step; `items` previews what it actually produced. */
 const StepEventSchema = z.strictObject({
   type: z.literal("step"),
   agent: z.enum(AGENTS),
   status: z.enum(["working", "done"]),
   text: z.string().max(300),
   mode: z.enum(["ai", "template"]),
+  items: z.array(z.string().max(160)).max(MAX_STEP_ITEMS).optional(),
 });
 
 /** Devil's Advocate sent work back to Workhorse. */

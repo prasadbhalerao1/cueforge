@@ -1,8 +1,9 @@
 /**
- * @file State of the planning journey: current input, feasibility gate, the run and the saved session.
- * Owns: starting (with or without the gate), trade-offs, saving on success and deleting saved data.
- * Does not: render (Planner.tsx) or stream (use-plan-run.ts).
- * Why: keeps the screen component declarative and each decision in one place.
+ * @file State of the planning journey: current input, feasibility gate, the run, the saved session and the page.
+ * Owns: starting (with or without the gate), moving to the run page when a run starts, trade-offs, saving on success
+ * and deleting saved data.
+ * Does not: render (Planner.tsx, RunPage.tsx) or stream (use-plan-run.ts).
+ * Why: keeps the screen components declarative and each decision in one place.
  */
 import { useEffect, useState } from "react";
 import { applyTradeOff, checkFeasibility, type TradeOff } from "../../domain/feasibility.ts";
@@ -10,11 +11,13 @@ import { clearSession, loadSession, saveSession } from "../../lib/storage.ts";
 import type { EventInput } from "../../schemas/event.ts";
 import type { PlanEvent } from "../../schemas/stream.ts";
 import { usePlanRun, type PlanRun } from "../agent-theatre/use-plan-run.ts";
-
 import { buildExamples } from "../plan-form/examples.ts";
+import { usePlannerView, type PlannerView } from "./use-planner-view.ts";
 
 /** Journey state and actions. */
 export interface Planning {
+  view: PlannerView;
+  go: (next: PlannerView) => void;
   input: EventInput | undefined;
   gated: boolean;
   restored: boolean;
@@ -53,11 +56,35 @@ function useSaveResult(
 }
 
 /**
+ * The three ways to start a run: a new event, "plan anyway" past the gate, or an accepted trade-off.
+ * @param input - Current event.
+ * @param begin - Starts a run (or gates it).
+ * @returns Start actions.
+ */
+function startActions(
+  input: EventInput | undefined,
+  begin: (next: EventInput, options: { force: boolean }) => void,
+): Pick<Planning, "start" | "force" | "tradeOff"> {
+  return {
+    start: (next) => {
+      begin(next, { force: false });
+    },
+    force: () => {
+      if (input) begin(input, { force: true });
+    },
+    tradeOff: (option) => {
+      if (input) begin(applyTradeOff(input, option), { force: false });
+    },
+  };
+}
+
+/**
  * Journey hook.
  * @param today - Today's date.
  * @returns State and actions.
  */
 export function usePlanner(today: string): Planning {
+  const { view, go } = usePlannerView();
   const [example] = useState(() => selectedExample(today));
   const [saved, setSaved] = useState(() => (example ? undefined : loadSession()));
   const [input, setInput] = useState<EventInput | undefined>(example?.input ?? saved?.input);
@@ -74,28 +101,25 @@ export function usePlanner(today: string): Planning {
     setInput(next);
     const blocked = !options.force && !checkFeasibility(next).feasible;
     setGated(blocked);
-    if (!blocked) run.start(next);
+    if (blocked) return;
+    run.start(next);
+    go("run");
   };
   return {
+    view,
+    go,
     input,
     gated,
     restored: saved !== undefined,
     run,
     result,
-    start: (next) => {
-      begin(next, { force: false });
-    },
-    force: () => {
-      if (input) begin(input, { force: true });
-    },
-    tradeOff: (option) => {
-      if (input) begin(applyTradeOff(input, option), { force: false });
-    },
+    ...startActions(input, begin),
     remove: () => {
       clearSession();
       setSaved(undefined);
       run.cancel();
       setInput(undefined);
+      go("setup");
     },
   };
 }

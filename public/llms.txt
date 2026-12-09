@@ -1,16 +1,18 @@
 # Cueforge
 
-> Cueforge is an AI event planner for student organisers running college fests, workshops and birthday parties on a fixed budget. Three agents work as a team: Mastermind breaks the event into steps and assigns them, Workhorse drafts the schedule, budget split and checklist in parallel, and Devil's Advocate verifies numbers and rules with deterministic code, sends judgement calls back to Workhorse, and labels unverified AI risk suggestions separately.
+> Cueforge is an AI event planner for student organisers running college fests, workshops and birthday parties on a fixed budget. Three agents work as a team: Mastermind breaks the event into steps and assigns them, Workhorse drafts the run-of-show schedule, budget split, checklist and shopping list in parallel, and Devil's Advocate verifies numbers and rules with deterministic code, sends judgement calls back to Workhorse, and labels unverified AI risk suggestions separately.
 
 ## How it works
 - Inputs: event type (tech fest, workshop, birthday party, other), date, budget in rupees, expected guests, start time, duration, indoor or outdoor venue, volunteer team size and optional notes.
 - Instant facts (before any AI call): feasibility check against a per-guest floor with trade-off options, plus a per-guest quantity sheet (water, food servings, chairs, dustbins, volunteers, first-aid kits) with formulas shown.
-- Three-agent loop: LangGraph StateGraph (`mastermind -> workhorse -> devilsAdvocate <-> revise -> finalize`) streamed as NDJSON.
+- Three-agent loop: LangGraph StateGraph (`mastermind -> workhorse -> devilsAdvocate <-> revise -> finalize`) streamed as NDJSON; each agent's step shows what it actually produced (assigned steps and assumptions, drafted blocks, budget lines, tasks, items to buy, and every check result).
+- Plan sections: run-of-show schedule (what happens, what must be ready, a lead per block), exact budget split, shopping list whose quantities scale with guests and team and whose prices are split exactly from the budget, backward-dated checklist with owners, verified checks and AI concerns.
 - Code checks vs AI opinions: deterministic code checks budget cap, 5% contingency reserve, food allowance per guest, schedule overlaps, event window, mandatory tasks (water, first aid, permissions, security, monsoon rain plan, cake) and lead-time fit; AI risk review items are grounded to plan item ids and shown in a separate "Suggestion, not verified" lane.
-- Browser-local privacy: no accounts; the latest plan is stored only in `localStorage` with a one-click Delete control, and exports to `.ics` calendar deadlines, formula-safe budget CSV, and print.
+- Browser-local privacy: no accounts; the latest plan is stored only in `localStorage` with a one-click Delete control, and exports to `.ics` calendar deadlines, formula-safe budget and shopping CSVs, and print.
 
 ## Links
 - [Landing and sample run sheet](https://cueforge-app.vercel.app/): product overview, sample workshop schedule, review round example and quick-start tickets
-- [Event planner workspace](https://cueforge-app.vercel.app/plan): interactive form, instant quantities, live agent theatre, plan tabs, what-if sliders and exports
+- [Event setup](https://cueforge-app.vercel.app/plan): event form, demo events that start a run in one click, rough-brief converter, instant quantities and feasibility gate
+- [Run and plan](https://cueforge-app.vercel.app/plan/run): the three agents working live, then the checked plan with tabs, what-if sliders and exports (.ics, budget CSV, shopping CSV, print)
 - [Service health](https://cueforge-app.vercel.app/api/health): JSON health and configuration status
 - [Agent resource manifest](https://cueforge-app.vercel.app/.well-known/ard.json): ARD catalog of this site's resources

@@ -2,7 +2,7 @@
  * @file The event form: rough-brief converter, demo loader, and validated structured fields.
  * Owns: form state as text and turning it into a validated EventInput (same zod schema as the API).
  * Does not: plan or check anything (agents and src/domain do).
- * States: neutral blank defaults, loaded demo, brief-extracted, field errors.
+ * States: neutral blank defaults, demo (fills the form and starts the run), brief-extracted, field errors.
  * A11y: native controls, labels, errors via aria-describedby, focus moves to the first invalid field on submit.
  */
 import { useState, type SyntheticEvent } from "react";
@@ -112,7 +112,9 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
         Your event
       </h2>
       <fieldset className="mt-3">
-        <legend className="text-sm text-ink-muted">Load a demo (optional — fills the form):</legend>
+        <legend className="text-sm text-ink-muted">
+          Try a demo event — the agents start planning it right away:
+        </legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {examples.map((example) => {
             const active =
@@ -127,6 +129,7 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
                 onClick={() => {
                   setValues(toValues(example.input));
                   setErrors({});
+                  onSubmit(example.input);
                 }}
                 className={`min-h-11 rounded-lg border px-3 py-2 text-left transition-colors duration-150 hover:border-accent ${
                   active ? "border-accent bg-bg/60" : "border-dashed border-border"

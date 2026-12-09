@@ -11,6 +11,7 @@ import { rebalanceFood } from "../../src/domain/repair.js";
 import type { Finding, Plan } from "../../src/schemas/plan.js";
 import { runPrompt } from "../ai/run-prompt.js";
 import { canUseAi, type AgentDeps } from "./deps.js";
+import { clip } from "./previews.js";
 import { reviewPrompt, type ReviewItem } from "./prompts/critic.js";
 import type { PlanState, PlanUpdate } from "./state.js";
 
@@ -77,6 +78,7 @@ export async function finalizeNode(state: PlanState, deps: AgentDeps): Promise<P
     today: deps.today,
     findings: [...state.fixes, ...fixes, ...findings],
     source: state.aiSections > 0 ? "ai" : "template",
+    shopping: state.shopping,
   });
   const concerns = await aiConcerns(base, deps);
   deps.emit({
@@ -87,6 +89,7 @@ export async function finalizeNode(state: PlanState, deps: AgentDeps): Promise<P
       ? `Raised ${concerns.length} concern(s) for you to judge.`
       : "No AI concerns this time; code checks stand.",
     mode: concerns.length ? "ai" : "template",
+    items: clip(concerns.map((concern) => concern.message)),
   });
   const plan = { ...base, findings: [...base.findings, ...concerns] };
   return { draft, plan };

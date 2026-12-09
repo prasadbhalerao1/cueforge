@@ -71,7 +71,7 @@ export function BriefBox({ today, maxNotes, busy, onApply }: BriefBoxProps) {
         {({ id, describedBy, invalid }) => (
           <textarea
             id={id}
-            rows={3}
+            rows={4}
             maxLength={maxNotes}
             placeholder={PLACEHOLDER}
             aria-describedby={describedBy}

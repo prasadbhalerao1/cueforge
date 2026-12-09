@@ -1,5 +1,5 @@
 /**
- * @file The finished plan as a document: summary bar, tabs (schedule, budget, checklist, checks, quantities),
+ * @file The finished plan as a document: summary bar, tabs (schedule, budget, shopping, checklist, checks, quantities),
  * what-if sliders and exports.
  * Owns: tab layout and the what-if view state.
  * Does not: compute anything (src/domain) or fetch (use-plan-run.ts).
@@ -17,6 +17,7 @@ import { ChecklistView } from "./ChecklistView.tsx";
 import { ExportBar } from "./ExportBar.tsx";
 import { PlanSummary } from "./PlanSummary.tsx";
 import { BudgetView, ScheduleView } from "./SectionViews.tsx";
+import { ShoppingView } from "./ShoppingView.tsx";
 import { WhatIf } from "./WhatIf.tsx";
 
 /** Props for {@link PlanView}. */
@@ -52,7 +53,7 @@ export function PlanView({ result, input, today, onDelete }: PlanViewProps) {
       <PlanSummary plan={view.plan} stats={result.stats} />
       <Tabs.Root defaultValue="schedule" className="mt-4">
         <Tabs.List aria-label="Plan sections" className="flex flex-wrap gap-1">
-          {["schedule", "budget", "checklist", "checks", "quantities"].map((tab) => (
+          {["schedule", "budget", "shopping", "checklist", "checks", "quantities"].map((tab) => (
             <Tabs.Trigger key={tab} value={tab} className={`${TAB_CLASS} capitalize`}>
               {tab}
             </Tabs.Trigger>
@@ -64,6 +65,9 @@ export function PlanView({ result, input, today, onDelete }: PlanViewProps) {
           </Tabs.Content>
           <Tabs.Content value="budget">
             <BudgetView plan={view.plan} />
+          </Tabs.Content>
+          <Tabs.Content value="shopping">
+            <ShoppingView plan={view.plan} />
           </Tabs.Content>
           <Tabs.Content value="checklist">
             <ChecklistView plan={view.plan} eventDate={input.date} />

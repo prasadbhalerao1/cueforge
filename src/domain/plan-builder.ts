@@ -11,6 +11,7 @@ import { buildChecklist } from "./checklist.js";
 import type { Draft } from "./checks.js";
 import { BUDGET_WEIGHTS, mandatoryItems } from "./profiles.js";
 import { layout } from "./schedule.js";
+import { buildShopping, type ShoppingDraft } from "./shopping.js";
 import { MANDATORY_TASKS, SEGMENTS, templateTasks, type TaskDraft } from "./templates.js";
 import { toMinutes } from "./time.js";
 
@@ -44,24 +45,30 @@ export interface FinalizeOptions {
   today: string;
   findings: Finding[];
   source: Plan["source"];
+  /** Workhorse's item ideas; empty means every category uses its default purchase. */
+  shopping: readonly ShoppingDraft[];
 }
 
 /**
- * Assembles the final plan.
+ * Assembles the final plan: dates the checklist, gives each schedule block an owner and sizes the shopping list.
  * @param draft - Checked draft.
- * @param options - Event, today, findings and source.
+ * @param options - Event, today, findings, source and shopping ideas.
  * @returns Plan ready to show.
  */
 export function finalizePlan(draft: Draft, options: FinalizeOptions): Plan {
   const { input, today, findings, source } = options;
   return {
-    schedule: draft.schedule,
+    schedule: draft.schedule.map((item, index) => ({
+      ...item,
+      owner: `Organiser ${(index % input.teamSize) + 1}`,
+    })),
     budget: draft.budget,
     checklist: buildChecklist(draft.tasks, {
       eventDate: input.date,
       today,
       teamSize: input.teamSize,
     }),
+    shopping: buildShopping(draft.budget, options.shopping, input),
     findings,
     source,
   };

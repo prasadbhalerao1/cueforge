@@ -44,6 +44,7 @@ export async function runAgents(deps: AgentDeps): Promise<{ plan: Plan; revision
   const final = await buildGraph(deps).invoke({
     focus: {},
     aiSections: 0,
+    shopping: [],
     findings: [],
     issues: [],
     sendBack: false,

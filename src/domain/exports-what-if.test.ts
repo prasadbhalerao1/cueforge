@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { TODAY, fest } from "../test/fixtures.ts";
 import { applyChanges } from "./budget.ts";
 import { runChecks } from "./checks.ts";
-import { budgetCsv, checklistIcs } from "./exports.ts";
+import { budgetCsv, checklistIcs, shoppingCsv } from "./exports.ts";
 import { applyTradeOff } from "./feasibility.ts";
 import { finalizePlan, templateDraft } from "./plan-builder.ts";
 import { whatIf } from "./what-if.ts";
@@ -20,9 +20,43 @@ const plan = finalizePlan(draft, {
   today: TODAY,
   findings: runChecks(draft, { input, today: TODAY }),
   source: "template",
+  shopping: [],
 });
 
 describe("exports", () => {
+  it("exports the shopping list with a total and neutralised formulas", () => {
+    const csv = shoppingCsv([
+      {
+        id: "a",
+        category: "food",
+        item: "=HYPERLINK()",
+        unit: "plate, veg",
+        basis: "per-guest",
+        perUnit: 1,
+        qty: 40,
+        unitPrice: 150,
+        amount: 6000,
+      },
+      {
+        id: "b",
+        category: "decor",
+        item: "Banner",
+        unit: "piece",
+        basis: "per-event",
+        perUnit: 2,
+        qty: 2,
+        unitPrice: 500,
+        amount: 1000,
+      },
+    ]);
+    expect(csv.split("\n")).toEqual([
+      "Category,Item,Qty,Unit,Unit price (INR),Amount (INR)",
+      'food,\'=HYPERLINK(),40,"plate, veg",150,6000',
+      "decor,Banner,2,piece,500,1000",
+      ",Total,,,,7000",
+      "",
+    ]);
+  });
   it("writes a CSV that sums and neutralises formulas", () => {
     const csv = budgetCsv([
       { id: "a", category: "food", label: "Food, snacks", amount: 100 },

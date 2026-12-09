@@ -25,6 +25,7 @@ const BAR_TINTS = [
  * @returns Timeline list.
  */
 export function ScheduleView({ plan }: { plan: Pick<Plan, "schedule"> }) {
+  // Run-of-show: time and lead, then what happens and what must be ready before the block starts.
   return (
     <ol className="relative ml-2 border-l-2 border-border">
       {plan.schedule.map((item) => (
@@ -32,8 +33,15 @@ export function ScheduleView({ plan }: { plan: Pick<Plan, "schedule"> }) {
           key={item.id}
           className="relative ml-5 py-2 before:absolute before:top-4 before:-left-[27px] before:size-3 before:rounded-full before:border-2 before:border-accent before:bg-surface"
         >
-          <span className="block font-mono text-sm text-ink-muted">{timeRange(item)}</span>
+          <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <span className="font-mono text-sm text-ink-muted tabular-nums">{timeRange(item)}</span>
+            {item.owner && <span className="text-xs text-ink-muted">Lead: {item.owner}</span>}
+          </span>
           <span className="font-medium">{item.title}</span>
+          {item.detail && <span className="block text-sm">{item.detail}</span>}
+          {item.needs && (
+            <span className="block text-sm text-ink-muted">Ready before: {item.needs}</span>
+          )}
         </li>
       ))}
     </ol>

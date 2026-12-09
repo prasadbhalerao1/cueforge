@@ -3,7 +3,7 @@
     {
       "identifier": "urn:air:cueforge-app.vercel.app:planner",
       "displayName": "Cueforge AI Event Planner",
-      "description": "Three-agent event planner (Mastermind, Workhorse, Devil's Advocate) producing code-checked schedules, exact rupee budgets and backward-dated checklists for college fests, workshops and parties.",
+      "description": "Three-agent event planner (Mastermind, Workhorse, Devil's Advocate) producing code-checked run-of-show schedules, exact rupee budgets, priced shopping lists and backward-dated checklists for college fests, workshops and parties.",
       "type": "application/x-ndjson",
       "url": "https://cueforge-app.vercel.app/plan",
       "representativeQueries": [

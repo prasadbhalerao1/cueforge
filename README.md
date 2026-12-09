@@ -2,7 +2,7 @@
 
 Plan a campus event around a fixed budget, a headcount and a volunteer team. Three AI agents turn an event brief into a timed run sheet, an exact budget in rupees and a backward-dated checklist with owners — with every number, time and rule checked by deterministic code.
 
-> **Live:** https://cueforge-app.vercel.app · **Planner workspace:** https://cueforge-app.vercel.app/plan · **Quick-start example:** https://cueforge-app.vercel.app/plan?example=workshop · **Health:** https://cueforge-app.vercel.app/api/health · **For AI agents:** https://cueforge-app.vercel.app/llms.txt · **Repo:** https://github.com/prasadbhalerao1/cueforge
+> **Live:** https://cueforge-app.vercel.app · **Event setup:** https://cueforge-app.vercel.app/plan · **Run and plan:** https://cueforge-app.vercel.app/plan/run · **Quick-start example:** https://cueforge-app.vercel.app/plan?example=workshop · **Health:** https://cueforge-app.vercel.app/api/health · **For AI agents:** https://cueforge-app.vercel.app/llms.txt · **Repo:** https://github.com/prasadbhalerao1/cueforge
 
 ## Problem statement → implementation
 
@@ -12,22 +12,22 @@ The brief ("The Agent Trio: AI Event Planner") asks for a web app where the user
 |---|---|---|---|
 | User enters **event type, date, budget, guests** | One shared Zod schema validates the form in the browser and the API on the server (plus start time, hours, venue, team, notes); a rough free-text brief can be converted into these fields | [`src/schemas/event.ts`](src/schemas/event.ts), [`src/features/plan-form/`](src/features/plan-form/) | field-error and 400 tests in `planner.test.tsx`, `app.test.ts` |
 | **Mastermind** breaks the task into steps and assigns them | First LangGraph node: returns ordered steps (schedule, budget, checklist, risk review), each assigned to an agent with a focus note, plus stated assumptions | [`server/agents/nodes.ts`](server/agents/nodes.ts), [`prompts/mastermind.ts`](server/agents/prompts/mastermind.ts) | `server/agents/plan.test.ts` |
-| **Workhorse** completes each step | Drafts schedule, budget and checklist in 3 parallel calls; each section independently falls back to a labelled template | [`server/agents/nodes.ts`](server/agents/nodes.ts), [`prompts/workhorse.ts`](server/agents/prompts/workhorse.ts) | fake-transport tests per section |
+| **Workhorse** completes each step | Drafts the run-of-show schedule, budget, checklist and shopping list in 4 parallel calls; each section independently falls back to a labelled template, and the UI shows what each call produced | [`server/agents/nodes.ts`](server/agents/nodes.ts), [`prompts/workhorse.ts`](server/agents/prompts/workhorse.ts), [`prompts/shopping.ts`](server/agents/prompts/shopping.ts) | fake-transport tests per section |
 | **Devil's Advocate** checks mistakes and risks | Runs every named code rule (budget cap, contingency, food per guest, clashes, event window, mandatory tasks, late tasks), then one grounded AI risk review | [`server/agents/devils-advocate.ts`](server/agents/devils-advocate.ts), [`src/domain/checks.ts`](src/domain/checks.ts) | `checks.test.ts` (each rule pass + fail) |
 | …and **sends work back to be fixed** | Exact issues are repaired in code (`before → after`); judgement calls are sent back to Workhorse as a budget patch and re-checked, at most 2 rounds | [`server/agents/graph.ts`](server/agents/graph.ts), [`server/agents/revise.ts`](server/agents/revise.ts), [`src/domain/repair.ts`](src/domain/repair.ts) | send-back → patch → pass and 2-round cap tests |
-| Output: **schedule, budget split, checklist** | Timed run sheet, rupee-exact budget table + bar, backward-dated checklist with owners, plus per-guest quantities | [`src/features/plan-view/`](src/features/plan-view/), [`src/domain/`](src/domain/) | full UI journey in `planner.test.tsx` |
+| Output: **schedule, budget split, checklist** | Run-of-show schedule (what happens, what must be ready, a lead per block), rupee-exact budget table + bar, a shopping list priced exactly from the budget, backward-dated checklist with owners, plus per-guest quantities | [`src/features/plan-view/`](src/features/plan-view/), [`src/domain/`](src/domain/) | full UI journey in `planner.test.tsx` |
 | **Practical** | Feasibility gate with trade-offs before any AI call, per-guest food floors, mandatory safety tasks, what-if sliders | [`src/domain/feasibility.ts`](src/domain/feasibility.ts), [`src/domain/what-if.ts`](src/domain/what-if.ts) | domain tests (100% coverage) |
 | **Checked** | No number or pass/fail comes from the LLM; every verified finding shows its rule ID and numbers; AI concerns are labelled "Suggestion, not verified" | [`src/domain/checks.ts`](src/domain/checks.ts), [`server/agents/finalize.ts`](server/agents/finalize.ts) | grounding tests (ungrounded concerns dropped) |
-| **Ready to use** | `.ics` calendar deadlines, formula-safe CSV budget, print view, plan saved in the browser | [`src/domain/exports.ts`](src/domain/exports.ts), [`src/features/plan-view/ExportBar.tsx`](src/features/plan-view/ExportBar.tsx) | `exports-what-if.test.ts` |
+| **Ready to use** | `.ics` calendar deadlines, formula-safe budget and shopping CSVs, print view, plan saved in the browser | [`src/domain/exports.ts`](src/domain/exports.ts), [`src/features/plan-view/ExportBar.tsx`](src/features/plan-view/ExportBar.tsx) | `exports-what-if.test.ts` |
 | **Build and deploy** a web app | Live on Vercel; SPA + API on one origin; every push to `main` deploys | [`vercel.json`](vercel.json), [`api/index.ts`](api/index.ts) | live health: `/api/health` |
 
 ## The flow in 30 seconds
 
 ```
-Pick a demo or describe your rough event idea & timeline (AI extracts structured fields)
+/plan: pick a demo (starts the agents at once), describe a rough idea (AI extracts the fields) or fill the form
   → Instant numbers (0 AI calls): feasibility floor + trade-offs + per-guest quantities with formulas
   → Mastermind breaks the event into ordered steps and states its assumptions
-  → Workhorse drafts schedule, budget split and checklist in 3 parallel calls (each with a template fallback)
+  → /plan/run: Workhorse drafts schedule, budget, checklist and shopping list in 4 parallel calls (each with a template fallback); every lane shows what the agent produced
   → Devil's Advocate checks every rule in code, auto-repairs exact fixes, and sends judgement calls back (max 2 rounds)
   → Plan document: schedule timeline, budget bar + table summing to 100%, interactive D-n checklist, Verified checks vs AI opinions, What-if sliders (0 AI calls), .ics / CSV / print export, browser-local storage with Start fresh / Delete
 ```
@@ -40,11 +40,11 @@ Pick a demo or describe your rough event idea & timeline (AI extracts structured
 | Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
-| Automated tests & coverage | **122 / 122** passing across 16 files · **92.96%** statements, **93.55%** lines, `src/domain` **100%** statements and lines |
+| Automated tests & coverage | **132 / 132** passing across 17 files · **93.31%** statements, **93.98%** lines, `src/domain` **100%** statements and lines |
 | Static & architecture gates | ESLint **0** warnings, Prettier clean, file headers checked, strict TypeScript **0** errors, knip clean, one-way dependency boundaries |
-| Initial JS budget (gzip) | **1.82 kB** landing (`/`), **113.84 kB** workspace before a run (`/plan`) — limit 120 kB each |
-| Accessibility (`vitest-axe` + live) | **0** axe violations on `/` and `/plan` in both light and dark themes; keyboard ArrowRight tested across all 5 tabs; **0** horizontal overflow at 320 px and 390 px |
-| Live production run | Workshop run completed in 15.8 s (5 AI calls, 7 checks passed, 5 AI concerns) and 19.0 s (6 AI calls) with **0** console or page errors; non-demo input completed in 4.5 s server time (5 AI calls, 9 checks passed, 2 auto-fixed) |
+| Initial JS budget (gzip) | **1.82 kB** landing (`/`), **114.94 kB** workspace before a run (`/plan`) — limit 120 kB each |
+| Accessibility (`vitest-axe` + live) | **0** axe violations on `/` and `/plan` in both light and dark themes; keyboard ArrowRight tested across the plan tabs; **0** horizontal overflow at 320 px and 390 px |
+| Live AI runs | Current build (real Gemini, production build served locally): Workshop demo **4.0 s / 6 AI calls**, Birthday demo **5.0 s / 6 AI calls**, **0** console errors or warnings, Langfuse trace received. Earlier production build: non-demo input 4.5 s server time (5 AI calls, 9 checks passed, 2 auto-fixed) |
 | Security & dependencies | `npm audit --audit-level=low`: **0** vulnerabilities; strict CSP, origin check, JSON-only 16 KB body limit, per-IP rate limits, untrusted-input fence, zod + ID grounding on every LLM output |
 | AI observability | Langfuse OTLP/HTTP spans live in production (prompt version, model, tokens, latency, verdict; hashes only, zero user text) |
 
@@ -55,7 +55,7 @@ All values measured on `2026-12-09` locally or against `https://cueforge-app.ver
 1. **AI drafts and explains; code decides.** Every rupee total, contingency check, time overlap, due date, volunteer owner and quantity comes from pure functions in [`src/domain/`](src/domain/) (100% line coverage). No number or pass/fail status ever comes from an LLM.
 2. **Proven checks vs unverified opinions.** Devil's Advocate separates findings into **Verified checks** (rule ID + exact numbers, e.g. `budget.food-per-guest`) and **AI concerns** labelled `"Suggestion, not verified"` and grounded to existing plan item IDs ([`server/agents/finalize.ts`](server/agents/finalize.ts)).
 3. **Send-back revision loop with hard cost caps.** LangGraph `StateGraph` ([`server/agents/graph.ts`](server/agents/graph.ts)) repairs deterministic issues first (`repairDraft`), sends judgement calls back to Workhorse as a targeted budget patch (max 2 rounds), and enforces an 8-call and 25 s budget with per-section template fallbacks.
-4. **Static-first crawlable landing + lazy workspace.** Build-time prerendering ([`scripts/prerender.mjs`](scripts/prerender.mjs)) serves `/` and `/plan` shells with inline CSS and semantic HTML before JavaScript runs, plus [`robots.txt`](public/robots.txt), [`sitemap.xml`](public/sitemap.xml), [`llms.txt`](public/llms.txt) and [`.well-known/ard.json`](public/.well-known/ard.json).
+4. **Static-first crawlable landing + lazy workspace.** Build-time prerendering ([`scripts/prerender.mjs`](scripts/prerender.mjs)) serves `/`, `/plan` and `/plan/run` shells with inline CSS and semantic HTML before JavaScript runs, plus [`robots.txt`](public/robots.txt), [`sitemap.xml`](public/sitemap.xml), [`llms.txt`](public/llms.txt) and [`.well-known/ard.json`](public/.well-known/ard.json).
 5. **Instant browser-only what-if & exports.** Guest and budget sliders recompute quantities, budget splits and flipped checks in the browser with zero AI calls ([`src/domain/what-if.ts`](src/domain/what-if.ts)). Exports include `.ics` calendar deadlines, formula-injection-safe CSV (`src/domain/exports.ts`), and print.
 
 ## Chosen vertical and target user
@@ -68,7 +68,7 @@ All values measured on `2026-12-09` locally or against `https://cueforge-app.ver
 
 ```mermaid
 flowchart LR
-  S((start)) --> M[Mastermind: steps + assumptions] --> W[Workhorse: schedule, budget, checklist in parallel]
+  S((start)) --> M[Mastermind: steps + assumptions] --> W[Workhorse: schedule, budget, checklist, shopping in parallel]
   W --> D[Devil's Advocate: code checks + code repair]
   D -- blocking issue needs judgement, revisions < 2 --> R[Workhorse: budget patch] --> D
   D -- otherwise --> F[Finalize: last repair + one AI risk review] --> P((plan))
@@ -108,7 +108,7 @@ Errors use one shape (`{ error: { code, message } }`) mapped from a single `AppE
 
 | Layer | Choice | Why |
 |---|---|---|
-| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.82 kB landing / 113.84 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
+| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.82 kB landing / 114.94 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
 | Contracts | Zod v4 (`src/schemas/`) shared by UI and API | Single source of truth for form, API, NDJSON stream and `localStorage` |
 | API | Hono (`server/app.ts`) as one Vercel serverless function (`api/index.ts`) | Same origin (no CORS), centralised security middleware |
 | Agents | LangGraph JS `StateGraph` + `@google/genai` (`gemini-3.5-flash-lite`) | Explicit review loop with hard call/time caps and per-section fallbacks |
@@ -117,41 +117,45 @@ Errors use one shape (`{ error: { code, message } }`) mapped from a single `AppE
 
 ## Testing & quality gates
 
-Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`122/122` tests), production build + prerender, and `size-limit`.
+Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`132/132` tests), production build + prerender, and `size-limit`.
 
 | Area | What is verified |
 |---|---|
 | Domain (`src/domain/*.test.ts`) | Every rule passing and failing, repairs + re-check, exact paise-free budget splits, dates incl. leap years, quantities, CSV formula-injection escaping, iCalendar escaping, what-if diffs, WCAG AA contrast in both themes, motion ceiling ≤ 300 ms |
-| Agents (`server/agents/plan.test.ts`) | Send-back → patch → pass, 2-revision cap, invalid JSON / timeout / upstream failure → labelled template fallback, quota rotation across keys, untrusted `<input>` fence, ungrounded AI concerns dropped |
+| Agents (`server/agents/plan.test.ts`) | Send-back → patch → pass, 2-revision cap, run-of-show detail and code-priced shopping list, per-agent output previews, invalid JSON / timeout / upstream failure → labelled template fallback, quota rotation across keys, untrusted `<input>` fence, ungrounded AI concerns dropped |
 | API & architecture (`server/app.test.ts`, `server/architecture.test.ts`) | 400 on invalid fields, extra keys and past dates; origin check, JSON-only, body limit, rate limit; strict one-way imports (`src/domain` pure) |
-| UI & accessibility (`src/App.test.tsx`, `src/features/planner/planner.test.tsx`) | Landing CTA + example tickets, `/plan` full journey (form → instant facts → NDJSON theatre → 5 tabs → what-if → exports → delete), feasibility gate, field errors, 429 retry, corrupted storage, 404, `axe` clean in light and dark mode |
+| UI & accessibility (`src/App.test.tsx`, `src/features/planner/planner.test.tsx`) | Landing CTA + example tickets, demo click → `/plan/run` journey (NDJSON theatre with output previews → plan tabs incl. shopping → what-if → exports → delete), empty run page, Edit event and reopen, feasibility gate, field errors, 429 retry, corrupted storage, 404, `axe` clean in light and dark mode |
 
-## Live sample output (production, 2026-12-09)
+## Live sample output (2026-12-09)
 
 - **Non-demo input:** Other event, 120 guests, ₹25,000, 16:00 for 5 h, outdoor, 4 organisers, `"Alumni meetup on the lawn"` → `POST /api/plan` returned HTTP 200 in **4.5 s** server time (5 AI calls): `Rebalanced budget ₹25,000 (reserve ₹1,000) → ₹25,000 (reserve ₹2,500)`, `Moved clashing blocks back to back inside the event hours`, **9 checks passed, 2 auto-fixed**.
-- **Workshop ticket (browser):** Completed in **15.8 s** (5 AI calls, 7 checks passed, 1 late task flagged, 5 AI concerns) and **19.0 s** (6 AI calls) with zero console or page errors.
+- **Workshop demo (browser, current build):** one click → `/plan/run`, plan ready in **4.0 s** with **6 AI calls**: 7 checks passed, 1 late task flagged, 5 grounded AI concerns, a 6-block run of show and a 5-item shopping list summing to ₹13,500 (₹15,000 minus the reserve); zero console errors or warnings.
+- **Birthday demo (browser, current build):** **5.0 s**, **6 AI calls**, 8 checks passed, 2 late tasks flagged, 5 AI concerns; the Langfuse trace arrived with 6 generations.
 
 ## Screenshots
 
-Production screenshots captured from `https://cueforge-app.vercel.app` on `2026-12-09`:
+Screenshots of a real Workshop run (live Gemini calls, no mocks), captured on `2026-12-09` from a production build served locally:
 
 **Landing (`/`)**
 
 ![Cueforge landing page with a sample workshop run sheet and an example review round](docs/screenshots/landing.png)
 
-**The three agents at work (`/plan`)**
+**The three agents at work (`/plan/run`)**
 
 ![Mastermind, Workhorse and Devil's Advocate lanes streaming their steps live](docs/screenshots/theatre.png)
 
-| Schedule | Budget | Checklist |
+| Event setup (`/plan`) | Schedule (run of show) | Budget |
 |---|---|---|
-| ![Timed schedule with no clashing blocks](docs/screenshots/schedule.png) | ![Budget split in rupees summing exactly to the cap](docs/screenshots/budget.png) | ![Backward-dated checklist with owners and due dates](docs/screenshots/checklist.png) |
+| ![Event form with one-click demo events and the rough-brief converter](docs/screenshots/setup.png) | ![Timed run-of-show schedule with a lead, details and setup needs per block](docs/screenshots/schedule.png) | ![Budget split in rupees summing exactly to the cap](docs/screenshots/budget.png) |
 
-| Checks | Quantities | Mobile 320 px |
+| Shopping list | Checklist | Checks |
 |---|---|---|
-| ![Verified code checks with rule IDs next to labelled AI suggestions](docs/screenshots/checks.png) | ![Per-guest quantities with formulas](docs/screenshots/quantities.png) | ![Plan workspace at 320 px width with no horizontal overflow](docs/screenshots/mobile-320.png) |
+| ![Shopping list with quantities and prices split exactly from the budget](docs/screenshots/shopping.png) | ![Backward-dated checklist with owners and due dates](docs/screenshots/checklist.png) | ![Verified code checks with rule IDs next to labelled AI suggestions](docs/screenshots/checks.png) |
 
-Also captured: [mobile at 390 px](docs/screenshots/mobile-390.png).
+| Quantities | Mobile 390 px | Mobile 320 px |
+|---|---|---|
+| ![Per-guest quantities with formulas](docs/screenshots/quantities.png) | ![Run page at 390 px width](docs/screenshots/mobile-390.png) | ![Setup page at 320 px width with no horizontal overflow](docs/screenshots/mobile-320.png) |
+
 
 ## Deployment & local setup
 
@@ -162,7 +166,7 @@ npx vercel dev               # SPA + API on one origin
 npm run verify               # full lint, format, headers, types, knip, coverage, build, size check
 ```
 
-Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxDuration = 60` on `api/index.ts` and serves prerendered HTML for `/` and `/plan`).
+Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxDuration = 60` on `api/index.ts` and serves prerendered HTML for `/`, `/plan` and `/plan/run`).
 
 | Variable | Required | Purpose |
 |---|---|---|

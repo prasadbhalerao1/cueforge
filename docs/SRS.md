@@ -96,19 +96,19 @@ other than English.
 - All: axe clean, keyboard path, 320 px, both themes, zero console errors.
 
 ## 11. Cost-optimised Gemini design (binding; overrides any conflicting detail above)
-Target: a typical plan in 4–5 Gemini calls, at most 7 with revisions, ≤ 15 s, every call measured in Langfuse.
+Target: a typical plan in 6 Gemini calls, at most 8 with revisions, ≤ 15 s, every call measured in Langfuse.
 
 | Step | Calls | How |
 |---|---|---|
 | Feasibility gate, quantities, totals, due dates, all code checks | 0 | deterministic code |
 | Mastermind | 1 (0 on cache hit) | picks step ids from an allowed list + short assumptions; ids, not prose |
-| Workhorse | 3, in parallel | one call per section (schedule, budget, checklist), all items in one structured reply; UI streams "section done" |
+| Workhorse | 4, in parallel | one call per section (schedule, budget, checklist, shopping ideas), all items in one structured reply; UI streams each section with a preview of its items |
 | Devil's Advocate | 0 per round + 1 total | code checks every round; LLM soft-risk review once on the final plan |
 | Revision | ≤ 1 per failing section | code repairs first (scale budget lines, shift overlapping slots, add missing mandatory items); only unfixable issues go back as failing item ids + rule message, asking for a patch |
 | Hard cap | 8 per request | then finalize with labelled code repair |
 
 **Tokens:** short system prompts; ids, numbers and enums instead of prose; compact zod → JSON schema with enums and
-max lengths. maxOutputTokens: Mastermind ~400, each Workhorse section ~800, DA review ~400, revision patch ~300.
+max lengths. maxOutputTokens: Mastermind ~400, schedule ~1400, other Workhorse sections ~800–900, DA review ~400, revision patch ~300.
 temperature 0.2, JSON mode with responseJsonSchema, thinking disabled where the installed SDK types allow it. User free
 text capped at 800 chars and fenced as untrusted.
 

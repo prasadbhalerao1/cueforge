@@ -1,56 +1,85 @@
 /**
- * @file The planning journey: form → instant code facts (and feasibility gate) → agent theatre → plan document.
- * Owns: which step is visible, the gate decision, saving/deleting the session.
- * Does not: run the stream (use-plan-run.ts), compute anything (src/domain) or render sections (plan-view).
- * States: empty, gated (infeasible), running, done, cancelled, error (inputs kept, retry), restored from storage.
- * A11y: each step is a headed section; errors use role="alert"; the plan heading takes focus when ready.
+ * @file The planning journey across two pages: setup (/plan: form, instant facts, feasibility gate) and the run
+ * page (/plan/run: agents at work, then the plan document).
+ * Owns: choosing the page, the setup page layout and the page title.
+ * Does not: run the stream (use-plan-run.ts), compute anything (src/domain) or render the run page (RunPage.tsx).
+ * States: setup (empty, filled, gated, run in progress elsewhere, plan ready to reopen) and the run page states.
+ * A11y: each page has one h1; errors use role="alert"; the setup heading takes focus when the page opens.
  */
-import { lazy, Suspense } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button.tsx";
-import { AgentTheatre } from "../agent-theatre/AgentTheatre.tsx";
 import { InstantFacts } from "../instant/InstantFacts.tsx";
 import { PlanForm } from "../plan-form/PlanForm.tsx";
-import { ChunkErrorBoundary } from "./ChunkErrorBoundary.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
-import { GateNotice, RunError } from "./Notices.tsx";
+import { GateNotice } from "./Notices.tsx";
+import { RunPage } from "./RunPage.tsx";
 import { usePlanner, type Planning } from "./use-planner.ts";
 
-/** The plan document is the heaviest view (tabs, exports), so it loads after the landing renders. */
-const PlanView = lazy(() =>
-  import("../plan-view/PlanView.tsx").then((m) => ({ default: m.PlanView })),
-);
+/** Document title per page. */
+const TITLES = { setup: "Plan your event · Cueforge", run: "Your event plan · Cueforge" };
 
 /**
- * Stream feedback and recovery actions for an attempted run.
- * @param props - Run state and optional retry.
- * @param props.run - Active run.
- * @param props.onRetry - Restarts a failed request.
- * @returns Theatre and error notice.
+ * Link back to the run page when a run is in progress or a plan is ready.
+ * @param props - Journey state.
+ * @param props.planning - Journey state and actions.
+ * @returns Card, or nothing when there is nothing to reopen.
  */
-function RunActivity({
-  run,
-  onRetry,
-}: {
-  run: Planning["run"];
-  onRetry: (() => void) | undefined;
-}) {
-  if (run.result?.stats.cached)
-    return (
-      <p role="status" className="card p-4">
-        Opened a previously checked plan for this event.
+function ResumeCard({ planning }: { planning: Planning }) {
+  const running = planning.run.status === "running";
+  if (!running && !planning.result) return null;
+  return (
+    <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+      <p className="text-sm">
+        {running ? "The agents are still planning your event." : "Your checked plan is ready."}
       </p>
-    );
+      <Button
+        type="button"
+        onClick={() => {
+          planning.go("run");
+        }}
+      >
+        {running ? "Watch the agents" : "Open your plan"}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Setup page: the form on the left, instant code facts (or how it works) on the right.
+ * @param props - Journey state and today's date.
+ * @param props.planning - Journey state and actions.
+ * @param props.today - Today's date.
+ * @returns Setup page.
+ */
+function SetupPage({ planning, today }: { planning: Planning; today: string }) {
+  const { input, gated, restored, run, start, force, tradeOff } = planning;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   return (
     <>
-      {run.status !== "idle" && (
-        <AgentTheatre
-          key={run.runId}
-          events={run.events}
-          status={run.status}
-          onCancel={run.cancel}
-        />
-      )}
-      {run.error && <RunError message={run.error} onRetry={onRetry} />}
+      <h1 ref={heading} tabIndex={-1} className="pt-8 pb-6 text-4xl font-semibold">
+        Plan your event
+      </h1>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="lg:sticky lg:top-20">
+          <PlanForm
+            key={restored ? "restored" : "fresh"}
+            today={today}
+            initial={input}
+            busy={run.status === "running"}
+            onSubmit={start}
+          />
+        </div>
+        <div className="min-w-0 space-y-6">
+          {!gated && <ResumeCard planning={planning} />}
+          {input ? (
+            <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />
+          ) : (
+            <HowItWorks />
+          )}
+          {gated && input && <GateNotice guests={input.guests} onForce={force} />}
+        </div>
+      </div>
     </>
   );
 }
@@ -61,51 +90,18 @@ export interface PlannerProps {
 }
 
 /**
- * Planner screen.
+ * Planner: shows the setup or run page for the current URL.
  * @param props - Today's date.
- * @returns Planner.
+ * @returns The current planner page.
  */
 export function Planner({ today }: PlannerProps) {
-  const { input, gated, restored, run, result, start, force, tradeOff, remove } = usePlanner(today);
-  const retry = run.status === "error" ? force : undefined;
-  return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="lg:sticky lg:top-20">
-        <PlanForm
-          key={restored ? "restored" : "fresh"}
-          today={today}
-          initial={input}
-          busy={run.status === "running"}
-          onSubmit={start}
-        />
-      </div>
-      <div className="min-w-0 space-y-6">
-        {!gated && <RunActivity run={run} onRetry={retry} />}
-        {input ? (
-          <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />
-        ) : (
-          <HowItWorks />
-        )}
-        {gated && input && <GateNotice guests={input.guests} onForce={force} />}
-        {result && input && (
-          <ChunkErrorBoundary>
-            {restored && run.status === "idle" && (
-              <div
-                role="status"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm"
-              >
-                <span className="text-ink-muted">Restored your saved plan from this browser.</span>
-                <Button type="button" variant="secondary" onClick={remove}>
-                  Start a fresh event
-                </Button>
-              </div>
-            )}
-            <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>
-              <PlanView result={result} input={input} today={today} onDelete={remove} />
-            </Suspense>
-          </ChunkErrorBoundary>
-        )}
-      </div>
-    </div>
+  const planning = usePlanner(today);
+  useEffect(() => {
+    document.title = TITLES[planning.view];
+  }, [planning.view]);
+  return planning.view === "run" ? (
+    <RunPage planning={planning} today={today} />
+  ) : (
+    <SetupPage planning={planning} today={today} />
   );
 }

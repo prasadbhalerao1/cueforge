@@ -1,6 +1,6 @@
 /**
  * @file What-if: re-checks a finished plan for a different guest count or budget, entirely in code.
- * Owns: rescaling the budget, re-running the code checks and listing what changed.
+ * Owns: rescaling the budget and shopping list, re-running the code checks and listing what changed.
  * Does not: call AI (0 calls by design, SRS §11) or touch the schedule and tasks.
  * Why: organisers negotiate numbers; seeing the effect instantly, with reasons, is the useful part.
  */
@@ -8,6 +8,7 @@ import type { EventInput } from "../schemas/event.js";
 import type { Plan } from "../schemas/plan.js";
 import { distribute } from "./budget.js";
 import { runChecks, type Draft } from "./checks.js";
+import { buildShopping, draftsOf } from "./shopping.js";
 
 /** Numbers the user can change after planning. */
 export interface WhatIfChange {
@@ -68,5 +69,6 @@ export function whatIf(
     .filter((f) => (before.get(f.id) ?? "pass") !== f.status)
     .map((f) => `${f.status === "pass" ? "Now passing" : "Now failing"}: ${f.message}`);
   const ai = plan.findings.filter((f) => f.lane === "ai");
-  return { input, plan: { ...plan, budget, findings: [...checks, ...ai] }, changed };
+  const shopping = buildShopping(budget, draftsOf(plan.shopping), input);
+  return { input, plan: { ...plan, budget, shopping, findings: [...checks, ...ai] }, changed };
 }

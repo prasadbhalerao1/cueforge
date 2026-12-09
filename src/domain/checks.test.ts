@@ -38,9 +38,15 @@ describe("template plan", () => {
       today: TODAY,
       findings: [],
       source: "template",
+      shopping: [],
     });
     expect(plan.checklist.every((task) => task.dueDate <= "2027-01-22")).toBe(true);
     expect(plan.source).toBe("template");
+    // Every schedule block gets an owner, and the shopping list spends exactly the non-reserve budget.
+    expect(plan.schedule.every((block) => block.owner?.startsWith("Organiser "))).toBe(true);
+    const reserve = plan.budget.find((line) => line.category === "contingency")?.amount ?? 0;
+    const spent = plan.shopping.reduce((sum, item) => sum + item.amount, 0);
+    expect(spent).toBe(fest().budget - reserve);
   });
 });
 

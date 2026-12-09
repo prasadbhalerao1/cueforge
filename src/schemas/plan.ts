@@ -39,12 +39,37 @@ export type TaskTag = (typeof TASK_TAGS)[number];
 /** Tags code can require; "general" is never mandatory. */
 export type MandatoryTag = Exclude<TaskTag, "general">;
 
-/** One block on the event-day timeline; minutes are counted from midnight. */
+/**
+ * One block on the event-day timeline; minutes are counted from midnight.
+ * `detail` and `needs` are the run-of-show notes Workhorse drafts; `owner` is assigned by code.
+ */
 const ScheduleItemSchema = z.strictObject({
   id: z.string().max(40),
   title: z.string().min(1).max(80),
   startMin: z.number().int().min(0).max(1440),
   endMin: z.number().int().min(0).max(1440),
+  detail: z.string().max(160).optional(),
+  needs: z.string().max(100).optional(),
+  owner: z.string().max(30).optional(),
+});
+
+/** What a shopping quantity scales with; code multiplies it by the event's numbers. */
+export const SHOPPING_BASES = ["per-guest", "per-organiser", "per-event"] as const;
+
+/** Shopping quantity basis. */
+export type ShoppingBasis = (typeof SHOPPING_BASES)[number];
+
+/** One purchase; `qty`, `unitPrice` and `amount` are computed by code from the budget line it belongs to. */
+const ShoppingItemSchema = z.strictObject({
+  id: z.string().max(40),
+  category: z.enum(BUDGET_CATEGORIES),
+  item: z.string().min(1).max(60),
+  unit: z.string().min(1).max(20),
+  basis: z.enum(SHOPPING_BASES),
+  perUnit: z.number().int().min(1).max(10),
+  qty: z.number().int().min(1),
+  unitPrice: z.number().int().min(0),
+  amount: z.number().int().min(0),
 });
 
 /** One budget line in whole rupees. */
@@ -82,6 +107,8 @@ export const PlanSchema = z.strictObject({
   schedule: z.array(ScheduleItemSchema).max(30),
   budget: z.array(BudgetLineSchema).max(20),
   checklist: z.array(TaskSchema).max(40),
+  /** Defaults to empty so plans saved before the shopping list existed still load. */
+  shopping: z.array(ShoppingItemSchema).max(40).default([]),
   findings: z.array(FindingSchema).max(60),
   source: z.enum(["ai", "template"]),
 });
@@ -92,6 +119,8 @@ export type ScheduleItem = z.infer<typeof ScheduleItemSchema>;
 export type BudgetLine = z.infer<typeof BudgetLineSchema>;
 /** Checklist task. */
 export type Task = z.infer<typeof TaskSchema>;
+/** Shopping list item. */
+export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 /** Devil's Advocate finding. */
 export type Finding = z.infer<typeof FindingSchema>;
 /** Complete plan. */

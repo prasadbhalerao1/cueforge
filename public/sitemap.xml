@@ -6,4 +6,7 @@
   <url>
     <loc>https://cueforge-app.vercel.app/plan</loc>
   </url>
+  <url>
+    <loc>https://cueforge-app.vercel.app/plan/run</loc>
+  </url>
 </urlset>

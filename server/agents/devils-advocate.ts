@@ -8,6 +8,7 @@ import { REPAIRABLE_RULES, runChecks } from "../../src/domain/checks.js";
 import { repairDraft } from "../../src/domain/repair.js";
 import { MAX_REVISIONS } from "../config/limits.js";
 import { canUseAi, type AgentDeps } from "./deps.js";
+import { findingsPreview } from "./previews.js";
 import type { PlanState, PlanUpdate } from "./state.js";
 
 /**
@@ -44,6 +45,7 @@ export function devilsAdvocateNode(state: PlanState, deps: AgentDeps): PlanUpdat
     status: "done",
     text: `${passed} checks passed, ${fixes.length} fixed by code, ${open.length} open${sendBack ? " - sent back to Workhorse" : ""}.`,
     mode: "ai",
+    items: findingsPreview(findings),
   });
   return {
     draft,

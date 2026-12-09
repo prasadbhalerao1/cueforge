@@ -39,7 +39,15 @@ const time = z.string().max(5);
 const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ScheduleOut = z.strictObject({
   blocks: z
-    .array(z.strictObject({ title: z.string().min(1).max(60), start: time, end: time }))
+    .array(
+      z.strictObject({
+        title: z.string().min(1).max(60),
+        start: time,
+        end: time,
+        detail: z.string().min(1).max(140),
+        needs: z.string().min(1).max(80),
+      }),
+    )
     .min(3)
     .max(12),
 });
@@ -78,20 +86,27 @@ export type ChecklistOutput = z.infer<typeof ChecklistOut>;
 const role =
   "You are Workhorse on a three-agent event planning team for Indian student organisers.";
 const tail = [UNTRUSTED_RULE, "Reply with JSON matching the schema only."];
-const user = (input: SectionInput): string =>
-  `${eventBlock(input.event)}\nMASTERMIND_FOCUS: ${input.focus}`;
+/**
+ * The user message every Workhorse section prompt shares.
+ * @param input - Event and Mastermind's focus for this section.
+ * @returns Prompt text.
+ */
+export function sectionUser(input: SectionInput): string {
+  return `${eventBlock(input.event)}\nMASTERMIND_FOCUS: ${input.focus}`;
+}
 
-/** Schedule section prompt. */
+/** Schedule section prompt (v2 adds the run-of-show detail and setup needs per block). */
 export const schedulePrompt: PromptModule<SectionInput, ScheduleOutput> = {
   id: "workhorse-schedule",
-  version: 1,
-  maxOutputTokens: 800,
+  version: 2,
+  maxOutputTokens: 1400,
   system: [
     role,
     "Draft the event-day timeline as 3-12 blocks with 24-hour HH:MM start and end inside the event hours, incorporating any sessions or timing wishes in the organiser notes.",
+    "For each block add detail (what happens and who runs it, one sentence) and needs (equipment or setup ready before it starts).",
     ...tail,
   ].join("\n"),
-  buildUser: user,
+  buildUser: sectionUser,
   schema: ScheduleOut,
   ground: (output) =>
     output.blocks.every(
@@ -111,7 +126,7 @@ export const budgetPrompt: PromptModule<SectionInput, BudgetOutput> = {
     "Split budget_inr into 2-10 lines using the given categories, whole rupees, including a contingency line.",
     ...tail,
   ].join("\n"),
-  buildUser: user,
+  buildUser: sectionUser,
   schema: BudgetOut,
   ground: (output) => output,
 };
@@ -127,7 +142,7 @@ export const checklistPrompt: PromptModule<SectionInput, ChecklistOutput> = {
     "Choose how long before the event each task must be done (lead).",
     ...tail,
   ].join("\n"),
-  buildUser: user,
+  buildUser: sectionUser,
   schema: ChecklistOut,
   ground: (output) => output,
 };
@@ -143,6 +158,8 @@ export function toSchedule(output: ScheduleOutput): ScheduleItem[] {
     title: block.title,
     startMin: toMinutes(block.start),
     endMin: toMinutes(block.end),
+    detail: block.detail,
+    needs: block.needs,
   }));
 }
 

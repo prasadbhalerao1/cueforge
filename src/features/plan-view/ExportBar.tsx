@@ -4,8 +4,8 @@
  * Does not: build file contents (src/domain/exports.ts) or store data (src/lib/storage.ts).
  * States: idle. A11y: real buttons with visible text, 44 px targets.
  */
-import { CalendarPlus, FileSpreadsheet, Printer, Trash2 } from "lucide-react";
-import { budgetCsv, checklistIcs } from "../../domain/exports.ts";
+import { CalendarPlus, FileSpreadsheet, Printer, ShoppingCart, Trash2 } from "lucide-react";
+import { budgetCsv, checklistIcs, shoppingCsv } from "../../domain/exports.ts";
 import { download } from "../../lib/download.ts";
 import type { Plan } from "../../schemas/plan.ts";
 
@@ -59,6 +59,21 @@ export function ExportBar({ plan, onDelete }: ExportBarProps) {
       >
         <FileSpreadsheet aria-hidden="true" className="size-4" /> Budget as CSV
       </button>
+      {plan.shopping.length > 0 && (
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={() => {
+            download({
+              name: "cueforge-shopping.csv",
+              type: "text/csv",
+              text: shoppingCsv(plan.shopping),
+            });
+          }}
+        >
+          <ShoppingCart aria-hidden="true" className="size-4" /> Shopping list as CSV
+        </button>
+      )}
       <button
         type="button"
         className={BUTTON}

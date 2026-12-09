@@ -58,19 +58,27 @@ function subscribeOnline(update: () => void) {
   };
 }
 
+/** Planner pages (setup and run); both are served by the same lazily loaded planner. */
+const PLANNER_PATHS = new Set(["/plan", "/plan/run"]);
+
 /** Placeholder matching the workspace two-column layout while the planner chunk loads. */
 function WorkspaceFallback() {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="card min-h-[52rem] p-5 sm:p-6">
-        <p role="status" className="text-sm text-ink-muted">
-          Opening the planner…
-        </p>
+    <>
+      <h1 tabIndex={-1} className="pt-8 pb-6 text-4xl font-semibold">
+        Plan your event
+      </h1>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="card min-h-[52rem] p-5 sm:p-6">
+          <p role="status" className="text-sm text-ink-muted">
+            Opening the planner…
+          </p>
+        </div>
+        <div className="min-w-0 space-y-6">
+          <HowItWorks />
+        </div>
       </div>
-      <div className="min-w-0 space-y-6">
-        <HowItWorks />
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -79,13 +87,14 @@ export function App() {
   const [status, setStatus] = useState<ApiStatus>("checking");
   const online = useOnline();
   const path = typeof window === "undefined" ? "/" : window.location.pathname;
+  const planner = PLANNER_PATHS.has(path);
   useEffect(() => {
-    if (path !== "/") {
-      document.title =
-        path === "/plan" ? "Plan your event · Cueforge" : "Page not found · Cueforge";
+    // Planner pages set their own title and focus; this covers the 404 page.
+    if (path !== "/" && !planner) {
+      document.title = "Page not found · Cueforge";
       document.querySelector<HTMLElement>("main h1")?.focus();
     }
-  }, [path]);
+  }, [path, planner]);
   useEffect(() => {
     if (path === "/") return undefined;
     const controller = new AbortController();
@@ -119,17 +128,12 @@ export function App() {
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16">
         {path === "/" ? (
           <Landing />
-        ) : path === "/plan" ? (
-          <>
-            <h1 tabIndex={-1} className="pt-8 pb-6 text-4xl font-semibold">
-              Plan your event
-            </h1>
-            <ChunkErrorBoundary>
-              <Suspense fallback={<WorkspaceFallback />}>
-                <Planner today={localToday()} />
-              </Suspense>
-            </ChunkErrorBoundary>
-          </>
+        ) : planner ? (
+          <ChunkErrorBoundary>
+            <Suspense fallback={<WorkspaceFallback />}>
+              <Planner today={localToday()} />
+            </Suspense>
+          </ChunkErrorBoundary>
         ) : (
           <NotFound />
         )}

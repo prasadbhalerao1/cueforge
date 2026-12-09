@@ -37,9 +37,30 @@ const REPLIES: Record<string, unknown> = {
   },
   "event-day timeline": {
     blocks: [
-      { title: "Open", start: "10:00", end: "11:00" },
-      { title: "Talks", start: "11:00", end: "14:00" },
-      { title: "Close", start: "14:00", end: "18:00" },
+      { title: "Open", start: "10:00", end: "11:00", detail: "Welcome desk", needs: "Badges" },
+      { title: "Talks", start: "11:00", end: "14:00", detail: "Keynotes", needs: "Mic" },
+      { title: "Close", start: "14:00", end: "18:00", detail: "Prizes", needs: "Trophies" },
+    ],
+  },
+  "things to buy or hire": {
+    items: [
+      { category: "food", item: "Lunch", unit: "plate", basis: "per-guest", perUnit: 1, weight: 4 },
+      {
+        category: "food",
+        item: "Water",
+        unit: "bottle",
+        basis: "per-guest",
+        perUnit: 2,
+        weight: 1,
+      },
+      {
+        category: "decor",
+        item: "Banner",
+        unit: "piece",
+        basis: "per-event",
+        perUnit: 2,
+        weight: 1,
+      },
     ],
   },
   "Split budget_inr": {
@@ -139,7 +160,7 @@ describe("agent graph", () => {
     expect(events.flatMap((e) => (e.type === "sent-back" ? [e.rule] : []))).toEqual([
       "budget.food-per-guest",
     ]);
-    expect(final?.stats).toMatchObject({ aiCalls: 6, revisions: 1, cached: false });
+    expect(final?.stats).toMatchObject({ aiCalls: 7, revisions: 1, cached: false });
     expect(final?.plan.source).toBe("ai");
     expect(final?.plan.findings.filter((f) => f.lane === "ai").map((f) => f.itemId)).toEqual([
       "slot-1",
@@ -147,6 +168,19 @@ describe("agent graph", () => {
     expect(
       final?.plan.findings.filter((f) => f.status === "fail" && f.severity === "blocking"),
     ).toEqual([]);
+  });
+  it("returns run-of-show detail, a shopping list sized by code and previews of each agent's work", async () => {
+    const { events, final } = await plan(fake());
+    if (!final) throw new Error("no plan event");
+    expect(final.plan.schedule[0]).toMatchObject({ detail: "Welcome desk", owner: "Organiser 1" });
+    expect(final.plan.shopping.map((item) => item.item)).toEqual(["Lunch", "Water", "Banner"]);
+    const reserve = final.plan.budget.find((l) => l.category === "contingency")?.amount ?? 0;
+    const spent = final.plan.shopping.reduce((sum, item) => sum + item.amount, 0);
+    expect(spent).toBe(EVENT.budget - reserve);
+    const previews = events.flatMap((e) => (e.type === "step" ? (e.items ?? []) : []));
+    expect(previews).toContain("10:00–11:00 Open");
+    expect(previews).toContain("Workhorse · schedule: f");
+    expect(previews.some((line) => line.startsWith("Pass budget.within-cap"))).toBe(true);
   });
   it("stops after two revisions and lets code rebalance when the patch never fixes food", async () => {
     const stubborn = fake();
