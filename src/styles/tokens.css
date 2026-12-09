@@ -1,0 +1,27 @@
+/* Design tokens: colours (light + dark), radius, focus ring, motion. Contrast pairs are checked in tokens.test.ts. */
+:root {
+  --color-bg: #fafaf9;
+  --color-surface: #ffffff;
+  --color-ink: #111827;
+  --color-ink-muted: #4b5563;
+  --color-border: #e5e7eb;
+  --color-accent: #4338ca;
+  --color-accent-ink: #ffffff;
+  --color-focus: #4338ca;
+  --radius-card: 14px;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 280ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0b0d12;
+    --color-surface: #141821;
+    --color-ink: #f3f4f6;
+    --color-ink-muted: #b8bec9;
+    --color-border: #2a303c;
+    --color-accent: #a5b4fc;
+    --color-accent-ink: #111827;
+    --color-focus: #a5b4fc;
+  }
+}

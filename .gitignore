@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Build playbook: read by the agent, never committed
+.kit/
