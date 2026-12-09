@@ -33,14 +33,22 @@ try {
     introduction +
     "</div></div></main>";
   const workspace = inlineCss(html)
-    .replace(/<title>.*?<\/title>/, "<title>Plan your event · Cueforge</title>")
+    .replace(
+      /<title>.*?<\/title>/,
+      '<title>Plan your event · Cueforge</title>\n    <link rel="canonical" href="https://cueforge-app.vercel.app/plan" />',
+    )
     .replace('<div id="root"></div>', () => '<div id="root">' + workspaceShell + "</div>");
   await writeFile("dist/workspace.html", workspace);
   const content = renderToString(createElement(App));
-  const landing = inlineCss(html).replace(
-    '<div id="root"></div>',
-    () => '<div id="root" data-prerender="home">' + content + "</div>",
-  );
+  const landing = inlineCss(html)
+    .replace(
+      /<title>.*?<\/title>/,
+      "$&\n    " + '<link rel="canonical" href="https://cueforge-app.vercel.app/" />',
+    )
+    .replace(
+      '<div id="root"></div>',
+      () => '<div id="root" data-prerender="home">' + content + "</div>",
+    );
   await writeFile("dist/index.html", landing);
 } finally {
   await server.close();

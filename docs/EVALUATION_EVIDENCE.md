@@ -4,18 +4,25 @@ Only measured values, each with the command and date. Superseded values move to 
 
 | Metric | Result | Command | Environment | Date |
 |---|---|---|---|---|
-| Tests (total / passed / failed) | 112 / 112 / 0 | `npm run verify` | local | 2026-12-09 |
-| Coverage (statements / branches / functions / lines) | 92.50 / 87.52 / 92.78 / 93.15 % (src/domain 100% lines) | `npm run verify` | local | 2026-12-09 |
-| Initial JS (gzip) | 1.73 kB landing, 111.11 kB workspace before a run (limit 120 kB each) | `npm run size` | build | 2026-12-09 |
-| PageSpeed mobile / desktop | No scores returned (web interface could not resolve host, public API returned HTTP 429 for both strategies) | pagespeed.web.dev | production | 2026-12-09 |
-| axe violations | 0 (app shell, full planner journey) | `expectAccessible` in tests | local | 2026-12-09 |
-| npm audit | 0 vulnerabilities at install | `npm i` | local | 2026-12-09 |
+| Tests (total / passed / failed) | 114 / 114 / 0 across 15 files | `npm run verify` | local | 2026-12-09 |
+| Coverage (statements / branches / functions / lines) | 92.46 / 86.50 / 92.82 / 93.18 % (`src/domain` 100% lines) | `npm run verify` | local | 2026-12-09 |
+| Static gates (lint, format, headers, typecheck, knip) | 0 ESLint errors/warnings, Prettier clean, 107 file headers checked, strict `tsc` 0 errors, knip clean | `npm run verify` | local | 2026-12-09 |
+| Initial JS (gzip) | 1.73 kB landing (`/`), 111.64 kB workspace before a run (`/plan`) — limit 120 kB each | `npm run size` | build | 2026-12-09 |
+| Lighthouse 13.7.0 (`/` landing, mobile) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 1.2 s, LCP 1.2 s, CLS 0, TBT 40 ms) | `npx lighthouse https://cueforge-app.vercel.app/` | production | 2026-12-09 |
+| Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0, TBT 0 ms) | `npx lighthouse https://cueforge-app.vercel.app/ --preset=desktop` | production | 2026-12-09 |
+| Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0, TBT 210 ms) | `npx lighthouse https://cueforge-app.vercel.app/plan` | production | 2026-12-09 |
+| Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0, TBT 0 ms) | `npx lighthouse https://cueforge-app.vercel.app/plan --preset=desktop` | production | 2026-12-09 |
+| PageSpeed Insights web / API | Web UI returned `Unable to resolve https://cueforge-app.vercel.app/`; public API returned HTTP 429 for mobile and desktop | `pagespeed.web.dev` / PSI v5 API | production | 2026-12-09 |
+| axe violations | 0 (landing light/dark, `/plan` light/dark, full planner journey) | `expectAccessible` in tests | local | 2026-12-09 |
+| npm audit | 0 vulnerabilities | `npm audit --audit-level=low` | local | 2026-12-09 |
 | Live plan (non-demo input) | 200, 5 AI calls, 4.5 s server time, 9 checks passed, 2 fixed by code | `curl -N POST /api/plan` | production | 2026-12-09 |
-| Live browser journey (workshop example) | plan in 5.0 s, 5 calls, 5 AI concerns, no app console errors | Chrome | production | 2026-12-09 |
+| Live browser journey (workshop example) | Fresh run 19.0 s (6 AI calls, 7 checks passed, 1 finding needing user); subsequent run 15.8 s (5 AI calls, 7 checks passed, 5 AI concerns); zero app console or page errors | Headless Chrome CDP | production | 2026-12-09 |
+| Workspace interaction (keyboard & theme) | ArrowRight moved across all 5 tabs (`schedule`, `budget`, `checklist`, `checks`, `quantities`); light/dark toggle updated `data-theme` on `/` and `/plan` | Headless Chrome CDP | production | 2026-12-09 |
+| Responsive width (320 px & 390 px) | `scrollWidth === innerWidth` at 320 px on `/` and `/plan`, and at 390 px on `/plan` (0 horizontal overflow) | Headless Chrome CDP | production | 2026-12-09 |
 | Local real-AI plans | 5 calls each, 1.4–2.3 s per call, 6–12 s per plan | Vitest + real key | local | 2026-12-09 |
 
-| Workshop browser run after the route split | Original run 18.9 s, 6 AI calls, 7 checks passed, 1 finding for the organiser, 5 suggestions. Repeat returned a cached plan. | Chrome, workshop ticket | production | 2026-12-09 |
-| Workspace interaction | Arrow keys selected all five tabs. Downloaded budget CSV totalled ₹15,000. Calendar contained events. Refresh restored the plan, dark theme persisted, deletion cleared the saved plan. Zero console errors during the saved-plan check. | Chrome | production | 2026-12-09 |
-| Responsive width | Document width matched 320 and 390 CSS pixels on the workshop plan. | Chrome | production | 2026-12-09 |
-
 ## History
+
+- **2026-12-09 (prior to `765b174` CLS fix):** `/plan` desktop Lighthouse scored 79 Performance (0.491 CLS before prerendering the two-column workspace shell) and 87 Performance (0.253 CLS before reserving `scrollbar-gutter: stable` and matching form height); resolved in `3132b96` and `765b174` to 100 Performance and 0 CLS.
+- **2026-12-09 (prior to `3a05e0b`):** 112 / 112 tests, 92.50 / 87.52 / 92.78 / 93.15 % coverage, 1.73 kB landing / 111.11 kB workspace.
+- **2026-12-09 (workshop browser run after route split):** 18.9 s, 6 AI calls, 7 checks passed, 1 finding for the organiser, 5 suggestions; CSV totalled ₹15,000, `.ics` contained events, refresh restored saved plan, dark theme persisted, deletion cleared saved plan.

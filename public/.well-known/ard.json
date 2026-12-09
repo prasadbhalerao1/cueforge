@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:cueforge-app.vercel.app:planner",
+      "displayName": "Cueforge AI Event Planner",
+      "description": "Three-agent event planner (Mastermind, Workhorse, Devil's Advocate) producing code-checked schedules, exact rupee budgets and backward-dated checklists for college fests, workshops and parties.",
+      "type": "application/x-ndjson",
+      "url": "https://cueforge-app.vercel.app/plan",
+      "representativeQueries": [
+        "plan a 300-guest college tech fest with a 50000 rupee budget",
+        "create a timed schedule, budget split and checklist for a workshop",
+        "check an event budget and schedule for clashes and missing items"
+      ]
+    }
+  ]
+}
