@@ -9,6 +9,7 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "./lib/api-client.ts";
 import { ChunkErrorBoundary } from "./features/planner/ChunkErrorBoundary.tsx";
+import { HowItWorks } from "./features/planner/HowItWorks.tsx";
 import { Landing } from "./Landing.tsx";
 import { SiteHeader, NotFound } from "./SiteChrome.tsx";
 const Planner = lazy(() =>
@@ -55,6 +56,22 @@ function subscribeOnline(update: () => void) {
     window.removeEventListener("offline", update);
     window.removeEventListener("online", update);
   };
+}
+
+/** Placeholder matching the workspace two-column layout while the planner chunk loads. */
+function WorkspaceFallback() {
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="card min-h-96 p-5 sm:p-6">
+        <p role="status" className="text-sm text-ink-muted">
+          Opening the planner…
+        </p>
+      </div>
+      <div className="min-w-0 space-y-6">
+        <HowItWorks />
+      </div>
+    </div>
+  );
 }
 
 /** Root component. */
@@ -108,7 +125,7 @@ export function App() {
               Plan your event
             </h1>
             <ChunkErrorBoundary>
-              <Suspense fallback={<p role="status">Opening the planner…</p>}>
+              <Suspense fallback={<WorkspaceFallback />}>
                 <Planner today={localToday()} />
               </Suspense>
             </ChunkErrorBoundary>
