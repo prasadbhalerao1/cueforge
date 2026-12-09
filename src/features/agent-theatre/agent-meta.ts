@@ -4,7 +4,7 @@
  * Does not: describe behaviour (server/agents does).
  * Why: the trio should read as a team with distinct jobs, consistently everywhere.
  */
-import { Hammer, ShieldAlert, Sparkles, type LucideIcon } from "lucide-react";
+import { Hammer, ShieldAlert, Workflow, type LucideIcon } from "lucide-react";
 import type { AgentId } from "../../schemas/stream.ts";
 
 /** Presentation for one agent. */
@@ -18,7 +18,7 @@ export interface AgentMeta {
 /** Presentation per agent. */
 export const AGENT_META: Record<AgentId, AgentMeta> = {
   mastermind: {
-    Icon: Sparkles,
+    Icon: Workflow,
     role: "Breaks the task into steps and assigns them",
     tone: "border-t-accent text-accent",
   },

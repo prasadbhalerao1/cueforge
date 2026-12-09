@@ -26,7 +26,7 @@ const BAR_TINTS = [
  * @param props.plan - Plan to show.
  * @returns Timeline list.
  */
-export function ScheduleView({ plan }: { plan: Plan }) {
+export function ScheduleView({ plan }: { plan: Pick<Plan, "schedule"> }) {
   return (
     <ol className="relative ml-2 border-l-2 border-border">
       {plan.schedule.map((item) => (

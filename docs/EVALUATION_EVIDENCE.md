@@ -4,10 +4,10 @@ Only measured values, each with the command and date. Superseded values move to 
 
 | Metric | Result | Command | Environment | Date |
 |---|---|---|---|---|
-| Tests (total / passed / failed) | 109 / 109 / 0 | `npm run verify` | local | 2026-12-09 |
-| Coverage (statements / branches / functions / lines) | 96.7 / 89.5 / 94.7 / 97.3 % (src/domain 100% lines) | `npm run verify` | local | 2026-12-09 |
-| Initial JS (gzip) | 103.11 kB (limit 120 kB) | `npm run size` | build | 2026-12-09 |
-| PageSpeed mobile / desktop | not measured yet | pagespeed.web.dev | production | - |
+| Tests (total / passed / failed) | 112 / 112 / 0 | `npm run verify` | local | 2026-12-09 |
+| Coverage (statements / branches / functions / lines) | 95.05 / 89.13 / 93.9 / 95.79 % (src/domain 100% lines) | `npm run verify` | local | 2026-12-09 |
+| Initial JS (gzip) | 102.16 kB (limit 120 kB) | `npm run size` | build | 2026-12-09 |
+| PageSpeed mobile / desktop | No scores returned (web interface could not resolve host, public API returned HTTP 429 for both strategies) | pagespeed.web.dev | production | 2026-12-09 |
 | axe violations | 0 (app shell, full planner journey) | `expectAccessible` in tests | local | 2026-12-09 |
 | npm audit | 0 vulnerabilities at install | `npm i` | local | 2026-12-09 |
 

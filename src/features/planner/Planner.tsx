@@ -12,12 +12,41 @@ import { PlanForm } from "../plan-form/PlanForm.tsx";
 import { ChunkErrorBoundary } from "./ChunkErrorBoundary.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { GateNotice, RunError } from "./Notices.tsx";
-import { usePlanner } from "./use-planner.ts";
+import { usePlanner, type Planning } from "./use-planner.ts";
 
 /** The plan document is the heaviest view (tabs, exports), so it loads after the landing renders. */
 const PlanView = lazy(() =>
   import("../plan-view/PlanView.tsx").then((m) => ({ default: m.PlanView })),
 );
+
+/**
+ * Stream feedback and recovery actions for an attempted run.
+ * @param props - Run state and optional retry.
+ * @param props.run - Active run.
+ * @param props.onRetry - Restarts a failed request.
+ * @returns Theatre and error notice.
+ */
+function RunActivity({
+  run,
+  onRetry,
+}: {
+  run: Planning["run"];
+  onRetry: (() => void) | undefined;
+}) {
+  return (
+    <>
+      {run.status !== "idle" && (
+        <AgentTheatre
+          key={run.runId}
+          events={run.events}
+          status={run.status}
+          onCancel={run.cancel}
+        />
+      )}
+      {run.error && <RunError message={run.error} onRetry={onRetry} />}
+    </>
+  );
+}
 
 /** Props for {@link Planner}. */
 export interface PlannerProps {
@@ -34,7 +63,7 @@ export function Planner({ today }: PlannerProps) {
   const retry = run.status === "error" ? force : undefined;
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="lg:sticky lg:top-4">
+      <div className="lg:sticky lg:top-20">
         <PlanForm
           key={restored ? "restored" : "fresh"}
           today={today}
@@ -50,15 +79,7 @@ export function Planner({ today }: PlannerProps) {
           <HowItWorks />
         )}
         {gated && input && <GateNotice guests={input.guests} onForce={force} />}
-        {run.status !== "idle" && (
-          <AgentTheatre
-            key={run.runId}
-            events={run.events}
-            status={run.status}
-            onCancel={run.cancel}
-          />
-        )}
-        {run.error && <RunError message={run.error} onRetry={retry} />}
+        {!gated && <RunActivity run={run} onRetry={retry} />}
         {result && input && (
           <ChunkErrorBoundary>
             <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>

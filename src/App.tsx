@@ -5,10 +5,14 @@
  * States: API checking/ready/unreachable, offline, unknown path (404). A11y: skip link, landmarks, one h1,
  * status in live regions.
  */
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./lib/api-client.ts";
 import { ChunkErrorBoundary } from "./features/planner/ChunkErrorBoundary.tsx";
-import { Planner } from "./features/planner/Planner.tsx";
+import { Landing } from "./Landing.tsx";
+import { ThemeToggle } from "./ThemeToggle.tsx";
+const Planner = lazy(() =>
+  import("./features/planner/Planner.tsx").then((module) => ({ default: module.Planner })),
+);
 
 type ApiStatus = "checking" | "ready" | "unreachable";
 
@@ -52,7 +56,7 @@ function useOnline(): boolean {
  */
 function SiteHeader() {
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+    <header className="site-header sticky top-0 z-10 flex items-center justify-between border-b border-border py-2">
       <a href="/" className="flex items-center gap-2 text-lg font-semibold">
         <span
           aria-hidden="true"
@@ -62,9 +66,7 @@ function SiteHeader() {
         </span>
         Cueforge
       </a>
-      <span className="hidden text-sm text-ink-muted sm:inline">
-        Mastermind · Workhorse · Devil's Advocate
-      </span>
+      <ThemeToggle />
     </header>
   );
 }
@@ -76,15 +78,20 @@ function SiteHeader() {
 function NotFound() {
   return (
     <>
-      <h1 className="text-3xl font-semibold">Page not found</h1>
+      <h1 tabIndex={-1} className="text-3xl font-semibold">
+        Page not found
+      </h1>
       <p className="mt-3 text-ink-muted">
-        This address does not exist. Your saved plan is on the home page.
+        This address does not exist. Your saved plan is in the planner.
       </p>
       <a
-        href="/"
+        href="/plan"
         className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-accent-ink"
       >
         Go to the planner
+      </a>{" "}
+      <a href="/" className="inline-flex min-h-11 items-center px-4 underline">
+        Home
       </a>
     </>
   );
@@ -94,7 +101,14 @@ function NotFound() {
 export function App() {
   const [status, setStatus] = useState<ApiStatus>("checking");
   const online = useOnline();
-  const known = window.location.pathname === "/";
+  const path = window.location.pathname;
+  useEffect(() => {
+    if (path !== "/") {
+      document.title =
+        path === "/plan" ? "Plan your event · Cueforge" : "Page not found · Cueforge";
+      document.querySelector<HTMLElement>("main h1")?.focus();
+    }
+  }, [path]);
   useEffect(() => {
     const controller = new AbortController();
     api.health(controller.signal).then(
@@ -122,22 +136,18 @@ export function App() {
       )}
       <SiteHeader />
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16">
-        {known ? (
+        {path === "/" ? (
+          <Landing />
+        ) : path === "/plan" ? (
           <>
-            <p className="eyebrow mt-6">AI event planner for fests, workshops and parties</p>
-            <h1 className="mt-2 max-w-3xl text-[clamp(2.2rem,5.5vw,3.75rem)] leading-[1.05] font-semibold">
-              Three agents plan your event.{" "}
-              <span className="text-accent">Every number is checked.</span>
+            <h1 tabIndex={-1} className="pt-8 pb-6 text-4xl font-semibold">
+              Plan your event
             </h1>
-            <p className="mt-4 max-w-2xl text-lg text-ink-muted">
-              Get a schedule, a budget split and a dated checklist. Mistakes are fixed or sent back
-              before you see the plan, and every check shows its numbers.
-            </p>
-            <div className="mt-10">
-              <ChunkErrorBoundary>
+            <ChunkErrorBoundary>
+              <Suspense fallback={<p role="status">Opening the planner…</p>}>
                 <Planner today={localToday()} />
-              </ChunkErrorBoundary>
-            </div>
+              </Suspense>
+            </ChunkErrorBoundary>
           </>
         ) : (
           <NotFound />

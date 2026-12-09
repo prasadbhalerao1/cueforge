@@ -7,6 +7,23 @@
 import { CircleCheck, LoaderCircle, Undo2, Wrench } from "lucide-react";
 import type { StreamEvent } from "../../schemas/stream.ts";
 
+/**
+ * Shows the previous and revised values when a repair supplies both.
+ * @param props - Revision message.
+ * @param props.text - Text supplied by the agent stream.
+ * @returns Inline revision.
+ */
+function RevisionText({ text }: { text: string }) {
+  const [before, after] = text.split(" → ");
+  return after ? (
+    <span>
+      <del>{before}</del> → <strong>{after}</strong>
+    </span>
+  ) : (
+    <span>{text}</span>
+  );
+}
+
 /** Props for {@link LaneEntry}. */
 export interface LaneEntryProps {
   event: StreamEvent;
@@ -25,7 +42,7 @@ export function LaneEntry({ event }: LaneEntryProps) {
           <Undo2 aria-hidden="true" className="size-4" /> Sent back to Workhorse (round{" "}
           {event.round})
         </span>
-        <span>{event.message}</span>
+        <RevisionText text={event.message} />
       </li>
     );
   }
@@ -35,7 +52,7 @@ export function LaneEntry({ event }: LaneEntryProps) {
         <span className="flex items-center gap-1 font-semibold text-ok">
           <Wrench aria-hidden="true" className="size-4" /> Auto-fixed
         </span>
-        <span>{event.message}</span>
+        <RevisionText text={event.message} />
       </li>
     );
   }
@@ -49,7 +66,7 @@ export function LaneEntry({ event }: LaneEntryProps) {
       />
       <span>
         <span className="sr-only">{event.status === "working" ? "Working: " : "Done: "}</span>
-        {event.text}
+        <RevisionText text={event.text} />
         {event.mode === "template" && event.status === "done" && (
           <span className="ml-1 rounded bg-bg px-1 text-xs text-ink-muted">template</span>
         )}

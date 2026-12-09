@@ -81,8 +81,8 @@ Two tasks were flagged late because the event was 12 days away.
 
 ## Testing evidence
 See `docs/EVALUATION_EVIDENCE.md` for commands and dates. `npm run verify` (lint with 0 warnings, prettier, file
-headers, typecheck, knip, tests with coverage, build, size) passes: 109 tests; coverage 96.7% statements, 89.5%
-branches, 94.7% functions, 97.3% lines; `src/domain` 100% lines; initial JS 103.1 kB gzipped (budget 120 kB).
+headers, typecheck, knip, tests with coverage, build, size) passes: 112 tests; coverage 95.05% statements, 89.13%
+branches, 93.9% functions, 95.79% lines; `src/domain` 100% lines; initial JS 102.16 kB gzipped (budget 120 kB).
 | Area | What is tested |
 |---|---|
 | Domain | every rule passing and failing, repairs then re-check, exact budget splits, dates incl. leap years, quantities, exports (CSV formula injection, iCalendar escaping), what-if |
@@ -118,3 +118,11 @@ prompts · `server/ai` key pool and prompt runner · `server/adapters` Gemini an
 architecture, decisions, prompts, evidence.
 
 **Live application:** https://cueforge-app.vercel.app
+
+## Screenshots
+
+Production workshop plan, captured on 9 December 2026.
+
+[Agent theatre](docs/screenshots/theatre.png) · [Schedule](docs/screenshots/schedule.png) · [Budget](docs/screenshots/budget.png) · [Checklist](docs/screenshots/checklist.png) · [Checks](docs/screenshots/checks.png) · [Quantities](docs/screenshots/quantities.png) · [Mobile, 390 px](docs/screenshots/mobile-390.png)
+
+PageSpeed Insights could not resolve the production URL on 9 December 2026. The public API also returned its daily quota limit for mobile and desktop.

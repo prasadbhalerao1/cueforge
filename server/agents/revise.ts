@@ -31,8 +31,9 @@ export async function workhorseReviseNode(state: PlanState, deps: AgentDeps): Pr
     return {};
   }
   const budget = applyChanges(state.draft.budget, result.value.changes);
-  const total = totalOf(budget).toLocaleString("en-IN");
-  const done = `Patched ${result.value.changes.length} budget line(s); total now ₹${total}.`;
+  const foodAmount = (lines: typeof budget) =>
+    totalOf(lines.filter((line) => line.category === "food")).toLocaleString("en-IN");
+  const done = `Food allocation: \u20b9${foodAmount(state.draft.budget)} \u2192 \u20b9${foodAmount(budget)}.`;
   deps.emit({ type: "step", agent: "workhorse", status: "done", text: done, mode: "ai" });
   return { draft: { ...state.draft, budget } };
 }

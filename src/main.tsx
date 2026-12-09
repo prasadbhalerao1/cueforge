@@ -9,9 +9,15 @@ import "./zod-config.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
-import "@fontsource-variable/fraunces/wght.css";
+
 import "./styles/globals.css";
 
+try {
+  if (localStorage.getItem("cueforge.theme") === "dark")
+    document.documentElement.dataset.theme = "dark";
+} catch {
+  /* Storage is optional. */
+}
 const root = document.getElementById("root");
 if (root)
   createRoot(root).render(

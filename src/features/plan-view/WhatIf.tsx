@@ -5,7 +5,7 @@
  * States: unchanged, changed (with flipped checks). A11y: native range inputs with visible values, polite live list.
  */
 import { useId } from "react";
-import { rupees } from "../../lib/format.ts";
+import { TickingValue } from "./TickingValue.tsx";
 import type { WhatIfChange } from "../../domain/what-if.ts";
 
 /** Sliders cover half to double the planned numbers, the range organisers usually negotiate in. */
@@ -37,7 +37,7 @@ export function WhatIf({ base, value, changed, onChange }: WhatIfProps) {
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={guestsId} className="text-sm">
-            Guests: <strong>{value.guests}</strong>
+            Guests: <TickingValue value={value.guests} unit="guests" />
           </label>
           <input
             id={guestsId}
@@ -53,7 +53,7 @@ export function WhatIf({ base, value, changed, onChange }: WhatIfProps) {
         </div>
         <div>
           <label htmlFor={budgetId} className="text-sm">
-            Budget: <strong>{rupees(value.budget)}</strong>
+            Budget: <TickingValue value={value.budget} unit="rupees" />
           </label>
           <input
             id={budgetId}

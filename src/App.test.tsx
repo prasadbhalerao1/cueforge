@@ -4,7 +4,7 @@
  * Does not: test the API itself (server tests do).
  * Why: every page must be keyboard-reachable, labelled and pass axe from the first commit.
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -32,15 +32,35 @@ describe("App shell", () => {
     const { container } = render(<App />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(await screen.findByText("Service ready")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Plan an event" })).toHaveAttribute("href", "/plan");
     await expectAccessible(container);
+    const toggle = screen.getByRole("button", { name: "Dark mode" });
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    await expectAccessible(container);
+    fireEvent.click(toggle);
   });
 
+  it("opens the workspace and passes axe", async () => {
+    server.use(http.get("*/api/health", () => HttpResponse.error()));
+    window.history.pushState({}, "", "/plan?example=workshop");
+    try {
+      const { container } = render(<App />);
+      expect(await screen.findByDisplayValue("15000")).toBeInTheDocument();
+      await expectAccessible(container);
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
   it("shows a designed 404 for unknown paths", () => {
     server.use(http.get("*/api/health", () => HttpResponse.error()));
     window.history.pushState({}, "", "/nope");
     render(<App />);
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the planner" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Go to the planner" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
     window.history.pushState({}, "", "/");
   });
 

@@ -75,7 +75,7 @@ function parse(
  */
 export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
   const examples = buildExamples(today);
-  const [values, setValues] = useState<FormValues>(
+  const [values, setValues] = useState<FormValues>(() =>
     toValues(initial ?? examples[0]?.input ?? blankInput(today)),
   );
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
@@ -120,6 +120,11 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
         }}
       />
       <Button type="submit" className="mt-5 w-full sm:w-auto" disabled={busy} aria-busy={busy}>
+        {!busy && (
+          <kbd aria-hidden="true" className="mr-2 rounded border px-1 text-xs">
+            Enter
+          </kbd>
+        )}
         {busy ? "Agents are planning…" : "Plan with the agent trio"}
       </Button>
     </form>

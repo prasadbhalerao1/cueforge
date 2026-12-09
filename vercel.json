@@ -11,8 +11,16 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/plan",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/fallback.html"
     }
   ],
   "headers": [

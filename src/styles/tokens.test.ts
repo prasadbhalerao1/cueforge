@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { AA_TEXT_RATIO, contrastRatio } from "../domain/contrast.ts";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
-const [light = "", dark = ""] = css.split("@media (prefers-color-scheme: dark)");
+const [light = "", dark = ""] = css.split(':root[data-theme="dark"]');
 
 /**
  * Reads a token value from one theme block.
@@ -28,6 +28,7 @@ const PAIRS = [
   ["color-accent-ink", "color-accent"],
   ["color-accent", "color-surface"],
   ["color-ok", "color-surface"],
+  ["color-accent", "color-bg"],
   ["color-warn", "color-surface"],
   ["color-danger", "color-surface"],
   ["color-ink-muted", "color-bg"],

@@ -16,7 +16,7 @@ export function HowItWorks() {
     <section aria-labelledby="how-title" className="card p-5 sm:p-6">
       <p className="eyebrow">How it works</p>
       <h2 id="how-title" className="mt-1 text-2xl font-semibold">
-        A team of three, not one chatbot
+        Who checks your plan?
       </h2>
       <ol className="mt-5 space-y-4">
         {AGENTS.map((agent, index) => {
@@ -38,7 +38,8 @@ export function HowItWorks() {
       </ol>
       <p className="mt-5 rounded-xl bg-bg p-4 text-sm text-ink-muted">
         You get a timed schedule, a budget split that adds up exactly, and a checklist with a due
-        date and owner for every task. Pick an example ticket to try it in one click.
+        date and owner for every task. Choose an example to fill out the form, or enter your own
+        event.
       </p>
     </section>
   );

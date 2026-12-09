@@ -11,6 +11,8 @@ import type { EventInput } from "../../schemas/event.ts";
 import type { PlanEvent } from "../../schemas/stream.ts";
 import { usePlanRun, type PlanRun } from "../agent-theatre/use-plan-run.ts";
 
+import { buildExamples } from "../plan-form/examples.ts";
+
 /** Journey state and actions. */
 export interface Planning {
   input: EventInput | undefined;
@@ -25,22 +27,50 @@ export interface Planning {
 }
 
 /**
+ * Look up a public example link.
+ * @param today - Local calendar date.
+ * @returns Matching ticket when present.
+ */
+function selectedExample(today: string) {
+  const id = new URLSearchParams(location.search).get("example");
+  return id ? buildExamples(today).find((ticket) => ticket.id === id) : undefined;
+}
+
+/**
+ * Persist only completed plans and their matching inputs.
+ * @param result - Completed plan.
+ * @param input - Corresponding event.
+ * @param today - Local calendar date.
+ */
+function useSaveResult(
+  result: PlanEvent | undefined,
+  input: EventInput | undefined,
+  today: string,
+) {
+  useEffect(() => {
+    if (result && input) saveSession({ input, result, today });
+  }, [result, input, today]);
+}
+
+/**
  * Journey hook.
  * @param today - Today's date.
  * @returns State and actions.
  */
 export function usePlanner(today: string): Planning {
-  const [saved, setSaved] = useState(loadSession);
-  const [input, setInput] = useState<EventInput | undefined>(saved?.input);
+  const [example] = useState(() => selectedExample(today));
+  const [saved, setSaved] = useState(() => (example ? undefined : loadSession()));
+  const [input, setInput] = useState<EventInput | undefined>(example?.input ?? saved?.input);
   const [gated, setGated] = useState(false);
   const run = usePlanRun();
-  const result = run.result ?? (run.status === "idle" ? saved?.result : undefined);
+  const result = gated
+    ? undefined
+    : (run.result ?? (run.status === "idle" ? saved?.result : undefined));
 
-  useEffect(() => {
-    if (run.result && input) saveSession({ input, result: run.result, today });
-  }, [run.result, input, today]);
+  useSaveResult(gated ? undefined : run.result, input, today);
 
   const begin = (next: EventInput, options: { force: boolean }) => {
+    if (example) window.history.replaceState({}, "", "/plan");
     setInput(next);
     const blocked = !options.force && !checkFeasibility(next).feasible;
     setGated(blocked);

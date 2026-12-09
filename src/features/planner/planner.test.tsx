@@ -59,6 +59,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();
+  window.history.replaceState({}, "", "/");
 });
 afterAll(() => {
   server.close();
@@ -73,6 +74,7 @@ describe("Planner", () => {
           new HttpResponse(ndjson(EVENTS), { headers: { "content-type": "application/x-ndjson" } }),
       ),
     );
+    window.history.pushState({}, "", "/plan");
     const { container } = render(<Planner today={TODAY} />);
     fireEvent.click(screen.getByRole("button", { name: /Workshop/ }));
     fireEvent.click(screen.getByRole("button", { name: /Tech fest/ }));

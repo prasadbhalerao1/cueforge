@@ -111,6 +111,7 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
           return (
             <div
               key={agent}
+              data-active={running && lastStep?.agent === agent}
               className={`min-h-32 rounded-xl border border-t-4 border-border bg-bg/60 p-3 ${AGENT_META[agent].tone.split(" ")[0] ?? ""}`}
             >
               <h3 className="flex items-center gap-2 text-sm font-semibold">
