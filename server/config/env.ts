@@ -29,6 +29,10 @@ const EnvSchema = z.object({
   APP_URL: z.url().default("http://localhost:5173"),
   ALLOWED_ORIGINS: csv,
   RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(30),
+  PLAN_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(6),
+  LANGFUSE_PUBLIC_KEY: z.string().default(""),
+  LANGFUSE_SECRET_KEY: z.string().default(""),
+  LANGFUSE_HOST: z.url().default("https://cloud.langfuse.com"),
 });
 
 /** Typed configuration. */
@@ -48,7 +52,10 @@ export function buildConfig(env: Record<string, string | undefined>) {
     ...parsed,
     allowedOrigins,
     isProduction: parsed.NODE_ENV === "production",
-    features: { ai: parsed.GEMINI_API_KEYS.length > 0 },
+    features: {
+      ai: parsed.GEMINI_API_KEYS.length > 0,
+      tracing: parsed.LANGFUSE_PUBLIC_KEY.length > 0 && parsed.LANGFUSE_SECRET_KEY.length > 0,
+    },
   };
 }
 

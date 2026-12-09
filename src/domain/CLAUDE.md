@@ -5,3 +5,4 @@
 - Thresholds and weights are named constants with a why-comment.
 - 100% line/function coverage (enforced). Use table-driven `it.each` boundary tests.
 - Exported functions have JSDoc with `@param`, `@returns` and an `@example`.
+- Relative imports here and in `src/schemas` use `.js` extensions: the server imports these files and runs as Node ESM.

@@ -17,6 +17,11 @@ import { bodyLimits } from "./middleware/body-limits.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { originCheck } from "./middleware/origin-check.js";
 import { rateLimit } from "./middleware/rate-limit.js";
+import { geminiTransport, type LlmTransport } from "./adapters/gemini.js";
+import { createTracer } from "./adapters/langfuse.js";
+import { AiPool } from "./ai/pool.js";
+import { planHandler } from "./routes/plan.js";
+import { PlanService } from "./services/plan.js";
 
 /** Reported by the health check; bump on breaking contract changes. */
 const API_VERSION = "0.1.0";
@@ -26,6 +31,8 @@ export interface AppDeps {
   config: Config;
   logger: Logger;
   now: () => number;
+  /** Model transport; tests pass a fake, production uses Gemini. */
+  transport?: LlmTransport;
 }
 
 /**
@@ -48,11 +55,17 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.use("/api/*", bodyLimits());
   app.use("/api/*", rateLimit(new RateLimiter(deps.config.RATE_LIMIT_PER_MIN, deps.now), "api"));
 
+  app.post(
+    "/api/plan",
+    rateLimit(new RateLimiter(deps.config.PLAN_RATE_LIMIT_PER_MIN, deps.now), "plan"),
+    planHandler({ service: planService(deps), logger: deps.logger, now: deps.now }),
+  );
   app.get("/api/health", (c) => {
     const body: HealthResponse = {
       status: "ok",
       version: API_VERSION,
       ai: deps.config.features.ai,
+      tracing: deps.config.features.tracing,
     };
     c.header("Cache-Control", "no-store");
     return c.json(body);
@@ -61,6 +74,28 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.onError(errorHandler(deps.logger));
   app.notFound(notFoundHandler);
   return app;
+}
+
+/**
+ * Wires the plan service: key pool, tracer and cache live as long as the server instance.
+ * @param deps - App dependencies.
+ * @returns Plan service.
+ */
+function planService(deps: AppDeps): PlanService {
+  const { config } = deps;
+  const pool = new AiPool(deps.transport ?? geminiTransport, {
+    keys: config.GEMINI_API_KEYS,
+    models: config.GEMINI_MODELS,
+    dailyLimit: config.AI_DAILY_CALL_LIMIT,
+    now: deps.now,
+  });
+  const trace = createTracer({
+    host: config.LANGFUSE_HOST,
+    publicKey: config.LANGFUSE_PUBLIC_KEY,
+    secretKey: config.LANGFUSE_SECRET_KEY,
+    logger: deps.logger,
+  });
+  return new PlanService({ pool, now: deps.now, trace });
 }
 
 /** The production app, configured from `process.env`. */

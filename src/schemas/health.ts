@@ -11,6 +11,7 @@ export const HealthResponseSchema = z.strictObject({
   status: z.literal("ok"),
   version: z.string(),
   ai: z.boolean(),
+  tracing: z.boolean(),
 });
 
 /** Inferred type of {@link HealthResponseSchema}. */
