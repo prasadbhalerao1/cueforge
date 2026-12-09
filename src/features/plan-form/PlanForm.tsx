@@ -87,12 +87,7 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
     else document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   };
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      aria-labelledby="form-title"
-      className="rounded-[var(--radius-card)] border border-border bg-surface p-5"
-    >
+    <form onSubmit={submit} noValidate aria-labelledby="form-title" className="card p-5 sm:p-6">
       <h2 id="form-title" className="text-xl font-semibold">
         Your event
       </h2>

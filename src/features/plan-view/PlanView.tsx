@@ -14,6 +14,7 @@ import type { PlanEvent } from "../../schemas/stream.ts";
 import { InstantFacts } from "../instant/InstantFacts.tsx";
 import { ChecksView } from "./ChecksView.tsx";
 import { ExportBar } from "./ExportBar.tsx";
+import { PlanSummary } from "./PlanSummary.tsx";
 import { BudgetView, ChecklistView, ScheduleView } from "./SectionViews.tsx";
 import { WhatIf } from "./WhatIf.tsx";
 
@@ -42,25 +43,12 @@ export function PlanView({ result, input, today, onDelete }: PlanViewProps) {
     value.guests === base.guests && value.budget === base.budget
       ? { input, plan: result.plan, changed: [] }
       : whatIf(result.plan, { input, change: value, today });
-  const code = view.plan.findings.filter((f) => f.lane === "code");
-  const fixes = code.filter((f) => f.status === "fixed").length;
-  const ai = view.plan.findings.filter((f) => f.lane === "ai").length;
-  const open = code.filter((f) => f.status === "fail").length;
   return (
-    <section
-      aria-labelledby="plan-title"
-      className="rounded-[var(--radius-card)] border border-border bg-surface p-5"
-    >
-      <h2 id="plan-title" ref={heading} tabIndex={-1} className="text-xl font-semibold">
+    <section aria-labelledby="plan-title" className="card p-5 sm:p-6">
+      <h2 id="plan-title" ref={heading} tabIndex={-1} className="text-2xl font-semibold">
         Your plan is ready
       </h2>
-      <p className="mt-1 text-sm text-ink-muted">
-        {code.length - open - fixes} checks passed · {fixes} fixed by code ·{" "}
-        {result.stats.revisions} sent back · {open} need you · {ai} AI concerns ·{" "}
-        {result.plan.source === "ai"
-          ? `drafted by AI in ${(result.stats.ms / 1000).toFixed(1)} s with ${result.stats.aiCalls} calls${result.stats.cached ? " (cached)" : ""}`
-          : "AI unavailable: built from the template, same checks applied"}
-      </p>
+      <PlanSummary plan={view.plan} stats={result.stats} />
       <Tabs.Root defaultValue="schedule" className="mt-4">
         <Tabs.List aria-label="Plan sections" className="flex flex-wrap gap-1">
           {["schedule", "budget", "checklist", "checks", "quantities"].map((tab) => (

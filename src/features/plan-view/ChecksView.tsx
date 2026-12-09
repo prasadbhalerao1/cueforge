@@ -9,9 +9,9 @@ import type { Finding, Plan } from "../../schemas/plan.ts";
 
 const STATUS = {
   pass: { Icon: CircleCheck, word: "Passed", tone: "text-ok" },
-  fixed: { Icon: Wrench, word: "Fixed by code", tone: "text-ok" },
+  fixed: { Icon: Wrench, word: "Auto-fixed", tone: "text-ok" },
   fail: { Icon: CircleX, word: "Needs you", tone: "text-danger" },
-  open: { Icon: MessageCircleWarning, word: "AI opinion, not verified", tone: "text-warn" },
+  open: { Icon: MessageCircleWarning, word: "Suggestion, not verified", tone: "text-warn" },
 } as const;
 
 /**
@@ -50,9 +50,9 @@ export function ChecksView({ plan }: { plan: Plan }) {
     <div className="grid gap-4 md:grid-cols-2">
       <section aria-labelledby="code-lane">
         <h3 id="code-lane" className="font-semibold">
-          Checked by code ({code.filter((f) => f.status !== "fail").length}/{code.length} ok)
+          Verified checks ({code.filter((f) => f.status !== "fail").length}/{code.length} ok)
         </h3>
-        <p className="text-xs text-ink-muted">Rule id, numbers and result from tested code.</p>
+        <p className="text-xs text-ink-muted">Each rule with the numbers it checked.</p>
         <ul className="mt-2 space-y-2">
           {code.map((finding, index) => (
             <FindingRow key={`${finding.id}-${index}`} finding={finding} />
@@ -64,7 +64,7 @@ export function ChecksView({ plan }: { plan: Plan }) {
           AI concerns ({ai.length})
         </h3>
         <p className="text-xs text-ink-muted">
-          Devil's Advocate's opinions. Not verified; you decide.
+          Devil's Advocate's practical risks. Worth a look; you decide.
         </p>
         <ul className="mt-2 space-y-2">
           {ai.map((finding) => (

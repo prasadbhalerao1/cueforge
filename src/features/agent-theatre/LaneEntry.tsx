@@ -33,7 +33,7 @@ export function LaneEntry({ event }: LaneEntryProps) {
     return (
       <li className="rise border-l-4 border-ok pl-2 text-sm">
         <span className="flex items-center gap-1 font-semibold text-ok">
-          <Wrench aria-hidden="true" className="size-4" /> Fixed by code
+          <Wrench aria-hidden="true" className="size-4" /> Auto-fixed
         </span>
         <span>{event.message}</span>
       </li>

@@ -9,12 +9,24 @@
 import { useEffect, useState } from "react";
 import { AGENTS, AGENT_LABELS, type AgentId, type StreamEvent } from "../../schemas/stream.ts";
 import { Button } from "../../components/ui/Button.tsx";
+import { AGENT_META } from "./agent-meta.ts";
 import { LaneEntry } from "./LaneEntry.tsx";
 import type { RunStatus } from "./use-plan-run.ts";
 
 /** Most plans finish in 10–15 s (measured); past this the caption says the AI is slow. */
 const SLOW_AFTER_SECONDS = 15;
 const TICK_MS = 1000;
+
+/**
+ * The agent's icon in its accent colour.
+ * @param props - Agent id.
+ * @param props.agent - Which agent.
+ * @returns Decorative icon.
+ */
+function LaneIcon({ agent }: { agent: AgentId }) {
+  const { Icon, tone } = AGENT_META[agent];
+  return <Icon aria-hidden="true" className={`size-4 ${tone.split(" ")[1] ?? ""}`} />;
+}
 
 /** Props for {@link AgentTheatre}. */
 export interface AgentTheatreProps {
@@ -72,10 +84,7 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
         ? "Cancelled. Finished steps are kept below."
         : "";
   return (
-    <section
-      aria-labelledby="theatre-title"
-      className="rounded-[var(--radius-card)] border border-border bg-surface p-5"
-    >
+    <section aria-labelledby="theatre-title" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="theatre-title" className="text-lg font-semibold">
           The agents at work
@@ -96,12 +105,18 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
       <p aria-live="polite" className="mt-2 min-h-6 text-sm">
         {caption}
       </p>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-4 grid gap-3 xl:grid-cols-3">
         {AGENTS.map((agent) => {
           const entries = events.filter((e) => laneOf(e) === agent);
           return (
-            <div key={agent} className="min-h-32 rounded-lg border border-border p-3">
-              <h3 className="text-sm font-semibold">{AGENT_LABELS[agent]}</h3>
+            <div
+              key={agent}
+              className={`min-h-32 rounded-xl border border-t-4 border-border bg-bg/60 p-3 ${AGENT_META[agent].tone.split(" ")[0] ?? ""}`}
+            >
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <LaneIcon agent={agent} />
+                {AGENT_LABELS[agent]}
+              </h3>
               <ol className="mt-2 space-y-2">
                 {entries.map((entry, index) => (
                   <LaneEntry key={index} event={entry} />

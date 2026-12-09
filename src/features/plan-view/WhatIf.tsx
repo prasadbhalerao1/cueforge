@@ -32,7 +32,7 @@ export function WhatIf({ base, value, changed, onChange }: WhatIfProps) {
   return (
     <section aria-labelledby="whatif-title" className="rounded-lg border border-border p-4">
       <h3 id="whatif-title" className="font-semibold">
-        What if? (recomputed by code, no AI calls)
+        What if?
       </h3>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>

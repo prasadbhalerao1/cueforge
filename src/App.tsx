@@ -46,6 +46,50 @@ function useOnline(): boolean {
   return online;
 }
 
+/**
+ * Site header with the brand and the three agent names.
+ * @returns Header.
+ */
+function SiteHeader() {
+  return (
+    <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <a href="/" className="flex items-center gap-2 text-lg font-semibold">
+        <span
+          aria-hidden="true"
+          className="grid size-8 place-items-center rounded-lg bg-accent text-accent-ink"
+        >
+          C
+        </span>
+        Cueforge
+      </a>
+      <span className="hidden text-sm text-ink-muted sm:inline">
+        Mastermind · Workhorse · Devil's Advocate
+      </span>
+    </header>
+  );
+}
+
+/**
+ * 404 view for unknown paths.
+ * @returns Not-found content.
+ */
+function NotFound() {
+  return (
+    <>
+      <h1 className="text-3xl font-semibold">Page not found</h1>
+      <p className="mt-3 text-ink-muted">
+        This address does not exist. Your saved plan is on the home page.
+      </p>
+      <a
+        href="/"
+        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-accent-ink"
+      >
+        Go to the planner
+      </a>
+    </>
+  );
+}
+
 /** Root component. */
 export function App() {
   const [status, setStatus] = useState<ApiStatus>("checking");
@@ -76,45 +120,30 @@ export function App() {
           You are offline. Your saved plan is still here; planning resumes when you reconnect.
         </p>
       )}
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <a href="/" className="text-lg font-semibold">
-          Cueforge
-        </a>
-        <span className="text-sm text-ink-muted">Mastermind · Workhorse · Devil's Advocate</span>
-      </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 pb-16">
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16">
         {known ? (
           <>
-            <h1 className="max-w-3xl text-[clamp(2rem,5vw,3.25rem)] leading-tight font-semibold">
-              Three AI agents plan your event. Code checks every number.
+            <p className="eyebrow mt-6">AI event planner for fests, workshops and parties</p>
+            <h1 className="mt-2 max-w-3xl text-[clamp(2.2rem,5.5vw,3.75rem)] leading-[1.05] font-semibold">
+              Three agents plan your event.{" "}
+              <span className="text-accent">Every number is checked.</span>
             </h1>
-            <p className="mt-3 max-w-2xl text-ink-muted">
-              For student organisers with a fixed budget: get a schedule, budget split and dated
-              checklist. Every mistake the Devil's Advocate finds is either proven by code or
-              clearly marked as AI opinion.
+            <p className="mt-4 max-w-2xl text-lg text-ink-muted">
+              Get a schedule, a budget split and a dated checklist. Mistakes are fixed or sent back
+              before you see the plan, and every check shows its numbers.
             </p>
-            <div className="mt-8">
+            <div className="mt-10">
               <ChunkErrorBoundary>
                 <Planner today={localToday()} />
               </ChunkErrorBoundary>
             </div>
           </>
         ) : (
-          <>
-            <h1 className="text-3xl font-semibold">Page not found</h1>
-            <p className="mt-3 text-ink-muted">
-              This address does not exist. Your saved plan is on the home page.
-            </p>
-            <a
-              href="/"
-              className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-accent-ink"
-            >
-              Go to the planner
-            </a>
-          </>
+          <NotFound />
         )}
       </main>
-      <footer className="mx-auto max-w-5xl px-4 py-8 text-sm text-ink-muted">
+      <footer className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink-muted">
         <p role="status">{STATUS_TEXT[status]}</p>
       </footer>
     </>

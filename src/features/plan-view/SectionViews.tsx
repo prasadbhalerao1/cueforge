@@ -30,7 +30,10 @@ export function ScheduleView({ plan }: { plan: Plan }) {
   return (
     <ol className="relative ml-2 border-l-2 border-border">
       {plan.schedule.map((item) => (
-        <li key={item.id} className="ml-4 py-2">
+        <li
+          key={item.id}
+          className="relative ml-5 py-2 before:absolute before:top-4 before:-left-[27px] before:size-3 before:rounded-full before:border-2 before:border-accent before:bg-surface"
+        >
           <span className="block font-mono text-sm text-ink-muted">{timeRange(item)}</span>
           <span className="font-medium">{item.title}</span>
         </li>

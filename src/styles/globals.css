@@ -71,3 +71,36 @@ h3 {
 .rise {
   animation: rise var(--motion-slow) ease-out;
 }
+
+/* Programmatic focus (moving focus to a new heading) should not draw a ring; keyboard focus still does. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Paper-like page with a soft accent glow behind the hero. */
+body {
+  background:
+    radial-gradient(
+      60rem 28rem at 85% -10%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}

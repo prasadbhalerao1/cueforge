@@ -25,12 +25,9 @@ export function InstantFacts({ input, onTradeOff }: InstantFactsProps) {
   const feasibility = checkFeasibility(input);
   const Icon = feasibility.feasible ? CircleCheck : TriangleAlert;
   return (
-    <section
-      aria-labelledby="facts-title"
-      className="rounded-[var(--radius-card)] border border-border bg-surface p-5"
-    >
+    <section aria-labelledby="facts-title" className="card p-5 sm:p-6">
       <h2 id="facts-title" className="text-lg font-semibold">
-        Checked by code, instantly
+        At a glance
       </h2>
       <p
         className={`mt-2 flex items-start gap-2 ${feasibility.feasible ? "text-ok" : "text-warn"}`}

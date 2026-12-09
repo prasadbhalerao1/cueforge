@@ -77,12 +77,12 @@ describe("Planner", () => {
     fireEvent.click(screen.getByRole("button", { name: /Workshop/ }));
     fireEvent.click(screen.getByRole("button", { name: /Tech fest/ }));
     fireEvent.click(screen.getByRole("button", { name: "Plan with the agent trio" }));
-    expect(screen.getByRole("heading", { name: "Checked by code, instantly" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "At a glance" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Your plan is ready" })).toBeInTheDocument();
     expect(screen.getByText(/Sent back to Workhorse/)).toBeInTheDocument();
-    expect(screen.getByText(/Fixed by code/)).toBeInTheDocument();
+    expect(screen.getByText(/Auto-fixed/)).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "checks" }));
-    expect(screen.getByRole("heading", { name: /Checked by code \(/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Verified checks \(/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Guests:/), { target: { value: "600" } });
     expect(screen.getByText(/Now failing/)).toBeInTheDocument();
     await expectAccessible(container);

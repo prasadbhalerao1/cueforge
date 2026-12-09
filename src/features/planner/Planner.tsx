@@ -10,6 +10,7 @@ import { AgentTheatre } from "../agent-theatre/AgentTheatre.tsx";
 import { InstantFacts } from "../instant/InstantFacts.tsx";
 import { PlanForm } from "../plan-form/PlanForm.tsx";
 import { ChunkErrorBoundary } from "./ChunkErrorBoundary.tsx";
+import { HowItWorks } from "./HowItWorks.tsx";
 import { GateNotice, RunError } from "./Notices.tsx";
 import { usePlanner } from "./use-planner.ts";
 
@@ -32,32 +33,40 @@ export function Planner({ today }: PlannerProps) {
   const { input, gated, restored, run, result, start, force, tradeOff, remove } = usePlanner(today);
   const retry = run.status === "error" ? force : undefined;
   return (
-    <div className="space-y-6">
-      <PlanForm
-        key={restored ? "restored" : "fresh"}
-        today={today}
-        initial={input}
-        busy={run.status === "running"}
-        onSubmit={start}
-      />
-      {input && <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />}
-      {gated && input && <GateNotice guests={input.guests} onForce={force} />}
-      {run.status !== "idle" && (
-        <AgentTheatre
-          key={run.runId}
-          events={run.events}
-          status={run.status}
-          onCancel={run.cancel}
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="lg:sticky lg:top-4">
+        <PlanForm
+          key={restored ? "restored" : "fresh"}
+          today={today}
+          initial={input}
+          busy={run.status === "running"}
+          onSubmit={start}
         />
-      )}
-      {run.error && <RunError message={run.error} onRetry={retry} />}
-      {result && input && (
-        <ChunkErrorBoundary>
-          <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>
-            <PlanView result={result} input={input} today={today} onDelete={remove} />
-          </Suspense>
-        </ChunkErrorBoundary>
-      )}
+      </div>
+      <div className="min-w-0 space-y-6">
+        {input ? (
+          <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />
+        ) : (
+          <HowItWorks />
+        )}
+        {gated && input && <GateNotice guests={input.guests} onForce={force} />}
+        {run.status !== "idle" && (
+          <AgentTheatre
+            key={run.runId}
+            events={run.events}
+            status={run.status}
+            onCancel={run.cancel}
+          />
+        )}
+        {run.error && <RunError message={run.error} onRetry={retry} />}
+        {result && input && (
+          <ChunkErrorBoundary>
+            <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>
+              <PlanView result={result} input={input} today={today} onDelete={remove} />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
+      </div>
     </div>
   );
 }
