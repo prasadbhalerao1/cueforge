@@ -62,7 +62,7 @@ function subscribeOnline(update: () => void) {
 function WorkspaceFallback() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="card min-h-96 p-5 sm:p-6">
+      <div className="card min-h-[52rem] p-5 sm:p-6">
         <p role="status" className="text-sm text-ink-muted">
           Opening the planner…
         </p>

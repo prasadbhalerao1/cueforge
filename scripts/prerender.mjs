@@ -27,7 +27,7 @@ try {
     '<main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 pb-16">' +
     '<h1 tabindex="-1" class="pt-8 pb-6 text-4xl font-semibold">Plan your event</h1>' +
     '<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">' +
-    '<div class="card min-h-96 p-5 sm:p-6"><p role="status" class="text-sm text-ink-muted">Opening the planner…</p>' +
+    '<div class="card min-h-[52rem] p-5 sm:p-6"><p role="status" class="text-sm text-ink-muted">Opening the planner…</p>' +
     "<noscript>Enable JavaScript to enter your event and run the planner.</noscript></div>" +
     '<div class="min-w-0 space-y-6">' +
     introduction +

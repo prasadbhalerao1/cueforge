@@ -21,6 +21,10 @@
   --font-display: Inter, system-ui, sans-serif;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-ink);
