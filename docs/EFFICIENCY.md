@@ -5,10 +5,10 @@ Cueforge keeps both browser bundle weight and Gemini API cost tightly bounded.
 ## Frontend bundle & rendering performance
 
 - **Static-first landing ([`scripts/prerender.mjs`](../scripts/prerender.mjs), [`src/bootstrap.ts`](../src/bootstrap.ts)):** `/` serves build-time rendered HTML with inlined CSS and preloaded Latin-subset `Inter Variable` (`48.25 kB` woff2), keeping initial JS on `/` at **`1.82 kB` gzipped** (React is not loaded until `/plan` opens).
-- **Code splitting & size budget ([`package.json`](../package.json), [`src/App.tsx`](../src/App.tsx)):** `/plan` lazy-loads `Planner` (`9.10 kB` gzip) and `PlanView` (`15.58 kB` gzip); total workspace JS before a run is **`114.94 kB` gzipped** under a hard `120 kB` `size-limit` CI gate.
-- **Zero layout shift (`CLS = 0`):** `/plan` prerenders the matching sticky header, two-column workspace shell and `HowItWorks` panel while reserving `scrollbar-gutter: stable`.
+- **Code splitting & size budget ([`package.json`](../package.json), [`src/App.tsx`](../src/App.tsx)):** `/plan` lazy-loads `Planner` (`9.10 kB` gzip) and `PlanView` (`15.59 kB` gzip); total workspace JS before a run is **`115.01 kB` gzipped** under a hard `120 kB` `size-limit` CI gate.
+- **Zero layout shift (`CLS = 0`):** `/`, `/plan` and `/plan/run` prerender matching HTML shells and Suspense fallbacks while reserving `scrollbar-gutter: stable`.
 - **Browser-local recomputation ([`src/domain/what-if.ts`](../src/domain/what-if.ts)):** dragging guest or budget what-if sliders recomputes quantities, scaled budget lines and flipped checks locally in `0` AI calls.
-- **Measured Lighthouse (`2026-12-09`):** `/` scores **100** Performance on mobile (`1.2 s` LCP, `40 ms` TBT) and desktop (`0.2 s` LCP, `0 ms` TBT); `/plan` scores **97** mobile (`0.8 s` LCP) and **100** desktop (`0.2 s` LCP, `0 ms` TBT).
+- **Measured Lighthouse (`2026-12-09`):** **100** across Performance, Accessibility, Best Practices and SEO on desktop for `/`, `/plan` and `/plan/run` plus `/plan/run` mobile (`0` CLS on every route; mobile Performance **99** on `/` and **97** on `/plan`).
 
 ## AI call budget, caching and latency
 

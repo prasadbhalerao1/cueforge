@@ -15,5 +15,5 @@ All gates run via `npm run verify` (`lint`, `format:check`, `headers`, `typechec
 
 ## Production checks (2026-12-09)
 
-- **Coverage:** 93.39% statements, 87.51% branches, 93.95% functions, 94.07% lines; `src/domain` at **100%** statements and lines.
+- **Coverage:** 93.47% statements, 87.54% branches, 93.95% functions, 94.15% lines; `src/domain` at **100%** statements and lines.
 - **Live browser verification (Headless Chrome CDP):** workshop plan run on `https://cueforge-app.vercel.app/plan?example=workshop` completed in `19.0 s` (6 AI calls, 7 checks passed) and `15.8 s` (5 AI calls, 7 checks passed, 5 AI concerns) with `0` console errors and `0` page errors; keyboard `ArrowRight` stepped across all tabs in the prior 5-tab build; `scrollWidth === innerWidth` verified at `320 px` and `390 px`.

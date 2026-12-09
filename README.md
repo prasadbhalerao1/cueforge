@@ -36,11 +36,9 @@ The brief ("The Agent Trio: AI Event Planner") asks for a web app where the user
 
 | Metric | Result |
 |---|---|
-| Lighthouse 13.7.0 (`/` landing, mobile) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO · **100** Agentic Browsing (FCP 1.2 s, LCP 1.2 s, CLS 0) |
-| Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
-| Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0) |
-| Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
-| Automated tests & coverage | **133 / 133** passing across 17 files · **93.39%** statements, **94.07%** lines, `src/domain` **100%** statements and lines |
+| Lighthouse 13.7.0 (Desktop: `/`, `/plan`, `/plan/run`) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (`0.2–0.5 s` LCP, `0` CLS, `0 ms` TBT) |
+| Lighthouse 13.7.0 (Mobile: `/`, `/plan`, `/plan/run`) | **100** Accessibility · **100** Best Practices · **100** SEO · `0` CLS across all 3 routes; Performance **100** (`/plan/run`), **99** (`/`), **97** (`/plan`) |
+| Automated tests & coverage | **133 / 133** passing across 17 files · **93.47%** statements, **94.15%** lines, `src/domain` **100%** statements and lines |
 | Static & architecture gates | ESLint **0** warnings, Prettier clean, file headers checked, strict TypeScript **0** errors, knip clean, one-way dependency boundaries |
 | Initial JS budget (gzip) | **1.82 kB** landing (`/`), **115.01 kB** workspace before a run (`/plan`) — limit 120 kB each |
 | Accessibility (`vitest-axe` + live) | **0** axe violations on `/` and `/plan` in both light and dark themes; keyboard ArrowRight tested across the plan tabs; **0** horizontal overflow at 320 px and 390 px |

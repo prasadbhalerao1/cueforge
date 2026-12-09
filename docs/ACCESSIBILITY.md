@@ -19,4 +19,4 @@ Accessibility is enforced in design tokens, component primitives, automated `vit
 
 - **Reduced motion ([`src/styles/motion.ts`](../src/styles/motion.ts), [`src/styles/globals.css`](../src/styles/globals.css)):** all transitions stay within `150–250 ms` (ceiling `300 ms`), use transform-only entry (`rise`) without hiding text at opacity `0`, and disable animations/transitions under `@media (prefers-reduced-motion: reduce)`.
 - **Touch targets and 320 px responsiveness:** interactive controls use `min-h-11` (`44 px`); agent lanes and layouts stack cleanly down to `320 px` (`scrollWidth === innerWidth` verified on both `/` and `/plan`).
-- **Measured scores (`2026-12-09`):** `0` `vitest-axe` violations across `/` and `/plan` (both themes) and `100` Lighthouse Accessibility on `/` and `/plan` (mobile and desktop).
+- **Measured scores (`2026-12-09`):** `0` `vitest-axe` violations across `/` and `/plan` (both themes) and `100` Lighthouse Accessibility on `/`, `/plan` and `/plan/run` (mobile and desktop).
