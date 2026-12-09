@@ -3,10 +3,11 @@
  * with "sent back" stamps and code fixes shown as before → after.
  * Owns: turning stream events into lane entries, the live caption, elapsed time and the cancel control.
  * Does not: run the stream (use-plan-run.ts) or decide anything (server agents and src/domain do).
+ * Why: each agent’s assignment, progress and review evidence should remain readable after the run.
  * States: running, done, cancelled, error. A11y: one polite live region for major steps, status = icon + word,
  * lanes stack at 320 px, entries rise with transform only (none under reduced motion).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AGENTS, AGENT_LABELS, type AgentId, type StreamEvent } from "../../schemas/stream.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { AGENT_META } from "./agent-meta.ts";
@@ -71,6 +72,10 @@ function useElapsed(running: boolean): number {
  * @returns Theatre markup.
  */
 export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const running = status === "running";
   const seconds = useElapsed(running);
   const lastStep = [...events].reverse().find((e) => e.type === "step");
@@ -86,7 +91,7 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
   return (
     <section aria-labelledby="theatre-title" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="theatre-title" className="text-lg font-semibold">
+        <h2 ref={heading} tabIndex={-1} id="theatre-title" className="text-lg font-semibold">
           The agents at work
         </h2>
         {running && (

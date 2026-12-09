@@ -12,9 +12,9 @@
   --color-warn: #8a4b00;
   --color-danger: #a3261b;
   --radius-card: 14px;
-  --motion-fast: 120ms;
+  --motion-fast: 150ms;
   --motion-base: 200ms;
-  --motion-slow: 280ms;
+  --motion-slow: 250ms;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;

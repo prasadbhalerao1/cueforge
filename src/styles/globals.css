@@ -58,7 +58,7 @@ body {
   }
 }
 
-/* Editorial headings; body stays on the fast system stack. */
+/* Headings share the body face, with tighter tracking for larger text. */
 h1,
 h2,
 h3 {
@@ -84,17 +84,10 @@ h3 {
   outline: none;
 }
 
-.site-header,
-.shell-placeholder {
+.site-header {
   padding-inline: max(1rem, calc((100vw - 70rem) / 2));
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   backdrop-filter: blur(12px);
-}
-.shell-placeholder {
-  height: 61px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
 }
 .hero {
   background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
@@ -137,4 +130,10 @@ h3 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
+}
+
+#theatre-title,
+#plan-title,
+main h1 {
+  scroll-margin-top: 5rem;
 }

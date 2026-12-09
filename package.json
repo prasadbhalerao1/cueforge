@@ -30,6 +30,16 @@
       "path": "dist/assets/index-*.js",
       "limit": "120 kB",
       "gzip": true
+    },
+    {
+      "name": "planner workspace before a run",
+      "path": [
+        "dist/assets/index-*.js",
+        "dist/assets/main-*.js",
+        "dist/assets/Planner-*.js"
+      ],
+      "limit": "120 kB",
+      "gzip": true
     }
   ],
   "dependencies": {

@@ -2,6 +2,7 @@
  * @file One entry in an agent lane: a step, a "sent back" stamp or a code fix.
  * Owns: the visual language of the revision trail (working, done, sent back, fixed, template).
  * Does not: decide what happened (the stream does).
+ * Why: a revision should show what changed and who requested it.
  * States: working, done (AI or template), sent back, fixed. A11y: icon is decorative, the word carries the status.
  */
 import { CircleCheck, LoaderCircle, Undo2, Wrench } from "lucide-react";

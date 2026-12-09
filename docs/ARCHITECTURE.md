@@ -13,6 +13,10 @@ flowchart LR
   Services --> Adapters[adapters<br/>timeout · retry · fallback] --> Ext[(External APIs / Gemini)]
 ```
 
+## Public page and workspace
+
+The build renders the landing HTML from the same React components used in development. The schedule preview uses the workshop template. Public links work before JavaScript loads. A small browser entry handles theme, connectivity and the review animation. Opening `/plan` loads React and the planner. Its static HTML introduces the agents while the workspace loads. Saved inputs and plans are read only in the browser.
+
 ## Request flow
 1. The organiser fills the form or picks an example ticket. `EventInputSchema` (shared zod) validates it in the browser.
 2. The browser shows code-computed facts at once: `checkFeasibility` (gate + trade-offs) and `quantities`.

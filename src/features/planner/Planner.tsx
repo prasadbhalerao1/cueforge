@@ -33,6 +33,12 @@ function RunActivity({
   run: Planning["run"];
   onRetry: (() => void) | undefined;
 }) {
+  if (run.result?.stats.cached)
+    return (
+      <p role="status" className="card p-4">
+        Opened a previously checked plan for this event.
+      </p>
+    );
   return (
     <>
       {run.status !== "idle" && (
@@ -73,13 +79,13 @@ export function Planner({ today }: PlannerProps) {
         />
       </div>
       <div className="min-w-0 space-y-6">
+        {!gated && <RunActivity run={run} onRetry={retry} />}
         {input ? (
           <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />
         ) : (
           <HowItWorks />
         )}
         {gated && input && <GateNotice guests={input.guests} onForce={force} />}
-        {!gated && <RunActivity run={run} onRetry={retry} />}
         {result && input && (
           <ChunkErrorBoundary>
             <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>

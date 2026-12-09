@@ -1,6 +1,6 @@
 # Cueforge
 
-Three AI agents plan your event; tested code checks every number.
+Plan a campus event around a fixed budget, a headcount and a volunteer team. Three agents turn the event brief into a timed run sheet, a budget in rupees and a checklist with owners and dates.
 **Live:** https://cueforge-app.vercel.app · **Repo:** https://github.com/prasadbhalerao1/cueforge
 
 ## Chosen vertical
@@ -21,6 +21,10 @@ Enter event type, date, budget and guests (plus optional timing, venue, team siz
 the work into steps and assigns them, **Workhorse** drafts the schedule, budget split and checklist, and
 **Devil's Advocate** checks the draft with code, fixes what code can, and sends the rest back to Workhorse. The result
 is a plan whose numbers passed named checks, with AI opinions labelled separately.
+
+**A review you can reproduce.** In the graph test, a draft allocates ₹1,000 to food for 300 guests. The fest rule requires ₹40 per guest. Devil’s Advocate returns the food line to Workhorse, which reallocates ₹20,000 to food and ₹25,000 to décor, preserving the ₹5,000 reserve and ₹50,000 total. The next check clears the blocking finding. A separate test exercises the two-revision limit. [Revision tests](server/agents/plan.test.ts)
+
+[Open the planner](https://cueforge-app.vercel.app/plan) or [start with the workshop example](https://cueforge-app.vercel.app/plan?example=workshop).
 
 ## Approach and logic
 ```mermaid
@@ -81,8 +85,8 @@ Two tasks were flagged late because the event was 12 days away.
 
 ## Testing evidence
 See `docs/EVALUATION_EVIDENCE.md` for commands and dates. `npm run verify` (lint with 0 warnings, prettier, file
-headers, typecheck, knip, tests with coverage, build, size) passes: 112 tests; coverage 95.05% statements, 89.13%
-branches, 93.9% functions, 95.79% lines; `src/domain` 100% lines; initial JS 102.16 kB gzipped (budget 120 kB).
+headers, typecheck, knip, tests with coverage, build, size) passes: 112 tests; coverage 92.50% statements, 87.52%
+branches, 92.78% functions, 93.15% lines; `src/domain` 100% lines; public landing JS 1.73 kB and the planner workspace 111.11 kB gzipped (budget 120 kB each).
 | Area | What is tested |
 |---|---|
 | Domain | every rule passing and failing, repairs then re-check, exact budget splits, dates incl. leap years, quantities, exports (CSV formula injection, iCalendar escaping), what-if |
@@ -123,6 +127,6 @@ architecture, decisions, prompts, evidence.
 
 Production workshop plan, captured on 9 December 2026.
 
-[Agent theatre](docs/screenshots/theatre.png) · [Schedule](docs/screenshots/schedule.png) · [Budget](docs/screenshots/budget.png) · [Checklist](docs/screenshots/checklist.png) · [Checks](docs/screenshots/checks.png) · [Quantities](docs/screenshots/quantities.png) · [Mobile, 390 px](docs/screenshots/mobile-390.png)
+[Landing](docs/screenshots/landing.png) · [Agent theatre](docs/screenshots/theatre.png) · [Schedule](docs/screenshots/schedule.png) · [Budget](docs/screenshots/budget.png) · [Checklist](docs/screenshots/checklist.png) · [Checks](docs/screenshots/checks.png) · [Quantities](docs/screenshots/quantities.png) · [Mobile, 390 px](docs/screenshots/mobile-390.png)
 
 PageSpeed Insights could not resolve the production URL on 9 December 2026. The public API also returned its daily quota limit for mobile and desktop.

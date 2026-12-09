@@ -10,18 +10,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 
-import "./styles/globals.css";
-
-try {
-  if (localStorage.getItem("cueforge.theme") === "dark")
-    document.documentElement.dataset.theme = "dark";
-} catch {
-  /* Storage is optional. */
-}
 const root = document.getElementById("root");
-if (root)
-  createRoot(root).render(
+if (root) {
+  const app = (
     <StrictMode>
       <App />
-    </StrictMode>,
+    </StrictMode>
   );
+  createRoot(root).render(app);
+}

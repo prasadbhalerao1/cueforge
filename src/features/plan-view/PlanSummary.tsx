@@ -32,7 +32,7 @@ export function PlanSummary({ plan, stats }: PlanSummaryProps) {
   ];
   const how =
     plan.source === "ai"
-      ? `Drafted by the agents in ${(stats.ms / 1000).toFixed(1)} s with ${stats.aiCalls} AI calls${stats.cached ? " (cached)" : ""}.`
+      ? `Drafted by the agents in ${(stats.ms / 1000).toFixed(1)} s with ${stats.aiCalls} AI calls${stats.cached ? " on the original run (cached, no new calls)" : ""}.`
       : "The AI was unavailable, so the plan was built from the template; the same checks were applied.";
   return (
     <div className="mt-3">

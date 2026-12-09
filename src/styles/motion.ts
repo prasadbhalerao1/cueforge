@@ -9,4 +9,4 @@
 export const MAX_MOTION_MS = 300;
 
 /** Named durations in milliseconds; keep in sync with --motion-* in tokens.css. */
-export const DURATION = { fast: 120, base: 200, slow: 280 } as const;
+export const DURATION = { fast: 150, base: 200, slow: 250 } as const;

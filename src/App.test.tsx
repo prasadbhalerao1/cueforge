@@ -17,13 +17,14 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  window.history.replaceState({}, "", "/");
 });
 afterAll(() => {
   server.close();
 });
 
 describe("App shell", () => {
-  it("shows the service as ready and passes axe", async () => {
+  it("exposes a planner link and passes axe in both themes", async () => {
     server.use(
       http.get("*/api/health", () =>
         HttpResponse.json({ status: "ok", version: "0.1.0", ai: true, tracing: true }),
@@ -31,7 +32,7 @@ describe("App shell", () => {
     );
     const { container } = render(<App />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText("Service ready")).toBeInTheDocument();
+
     expect(screen.getByRole("link", { name: "Plan an event" })).toHaveAttribute("href", "/plan");
     await expectAccessible(container);
     const toggle = screen.getByRole("button", { name: "Dark mode" });
@@ -42,10 +43,15 @@ describe("App shell", () => {
   });
 
   it("opens the workspace and passes axe", async () => {
-    server.use(http.get("*/api/health", () => HttpResponse.error()));
+    server.use(
+      http.get("*/api/health", () =>
+        HttpResponse.json({ status: "ok", version: "0.1.0", ai: true, tracing: true }),
+      ),
+    );
     window.history.pushState({}, "", "/plan?example=workshop");
     try {
       const { container } = render(<App />);
+      expect(await screen.findByText("Service ready")).toBeInTheDocument();
       expect(await screen.findByDisplayValue("15000")).toBeInTheDocument();
       await expectAccessible(container);
     } finally {
@@ -66,6 +72,7 @@ describe("App shell", () => {
 
   it("explains when the service cannot be reached", async () => {
     server.use(http.get("*/api/health", () => HttpResponse.error()));
+    window.history.pushState({}, "", "/plan");
     render(<App />);
     expect(await screen.findByText(/Service unreachable/)).toBeInTheDocument();
   });

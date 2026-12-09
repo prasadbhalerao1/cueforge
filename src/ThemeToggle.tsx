@@ -7,28 +7,22 @@
  */
 import { useState } from "react";
 import { Moon } from "lucide-react";
+import { toggleTheme, isDark } from "./lib/public-page.ts";
 
 /**
  * Theme switch.
  * @returns Accessible toggle.
  */
 export function ThemeToggle() {
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
-  function toggle() {
-    const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setDark(!dark);
-    try {
-      localStorage.setItem("cueforge.theme", next);
-    } catch {
-      /* Still applies to this page. */
-    }
-  }
+  const [dark, setDark] = useState(isDark);
   return (
     <button
       type="button"
       aria-pressed={dark}
-      onClick={toggle}
+      data-theme-toggle=""
+      onClick={() => {
+        setDark(toggleTheme());
+      }}
       className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-bg"
     >
       <Moon size={16} aria-hidden="true" />

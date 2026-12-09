@@ -6,6 +6,7 @@
  * States: static preview. A11y: headed sections and ordinary navigation links.
  */
 import { useEffect, useRef } from "react";
+import { observeReview } from "./lib/public-page.ts";
 import { ArrowUpRight, CornerDownLeft } from "lucide-react";
 import { templateDraft } from "./domain/plan-builder.ts";
 import { buildExamples } from "./features/plan-form/examples.ts";
@@ -45,32 +46,13 @@ const trail: StreamEvent[] = [
   },
 ];
 
-/** Observe the handoff once so offscreen motion waits for the reader. */
-function useReviewMotion() {
-  const review = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const list = review.current;
-    if (!list || typeof IntersectionObserver === "undefined") return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        list.dataset.visible = "true";
-        observer.disconnect();
-      }
-    });
-    observer.observe(list);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-  return review;
-}
-
 /**
  * Public event-planning introduction.
  * @returns Landing content.
  */
 export function Landing() {
-  const review = useReviewMotion();
+  const review = useRef<HTMLOListElement>(null);
+  useEffect(() => observeReview(review.current), []);
   return (
     <>
       <section className="hero grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
@@ -106,7 +88,7 @@ export function Landing() {
       </section>
       <section className="border-t border-border py-8">
         <h2 className="mb-5 text-2xl font-semibold">Example review round</h2>
-        <ol ref={review} className="review grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol ref={review} data-review="" className="review grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {trail.map((event, index) => (
             <li key={index} className="border-t border-border pt-3">
               <h3 className="mb-2 text-sm font-semibold">
