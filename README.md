@@ -40,9 +40,9 @@ The brief ("The Agent Trio: AI Event Planner") asks for a web app where the user
 | Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
-| Automated tests & coverage | **132 / 132** passing across 17 files · **93.31%** statements, **93.98%** lines, `src/domain` **100%** statements and lines |
+| Automated tests & coverage | **133 / 133** passing across 17 files · **93.39%** statements, **94.07%** lines, `src/domain` **100%** statements and lines |
 | Static & architecture gates | ESLint **0** warnings, Prettier clean, file headers checked, strict TypeScript **0** errors, knip clean, one-way dependency boundaries |
-| Initial JS budget (gzip) | **1.82 kB** landing (`/`), **114.94 kB** workspace before a run (`/plan`) — limit 120 kB each |
+| Initial JS budget (gzip) | **1.82 kB** landing (`/`), **115.01 kB** workspace before a run (`/plan`) — limit 120 kB each |
 | Accessibility (`vitest-axe` + live) | **0** axe violations on `/` and `/plan` in both light and dark themes; keyboard ArrowRight tested across the plan tabs; **0** horizontal overflow at 320 px and 390 px |
 | Live AI runs | Current build (real Gemini, production build served locally): Workshop demo **4.0 s / 6 AI calls**, Birthday demo **5.0 s / 6 AI calls**, **0** console errors or warnings, Langfuse trace received. Earlier production build: non-demo input 4.5 s server time (5 AI calls, 9 checks passed, 2 auto-fixed) |
 | Security & dependencies | `npm audit --audit-level=low`: **0** vulnerabilities; strict CSP, origin check, JSON-only 16 KB body limit, per-IP rate limits, untrusted-input fence, zod + ID grounding on every LLM output |
@@ -108,7 +108,7 @@ Errors use one shape (`{ error: { code, message } }`) mapped from a single `AppE
 
 | Layer | Choice | Why |
 |---|---|---|
-| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.82 kB landing / 114.94 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
+| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.82 kB landing / 115.01 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
 | Contracts | Zod v4 (`src/schemas/`) shared by UI and API | Single source of truth for form, API, NDJSON stream and `localStorage` |
 | API | Hono (`server/app.ts`) as one Vercel serverless function (`api/index.ts`) | Same origin (no CORS), centralised security middleware |
 | Agents | LangGraph JS `StateGraph` + `@google/genai` (`gemini-3.5-flash-lite`) | Explicit review loop with hard call/time caps and per-section fallbacks |
@@ -117,7 +117,7 @@ Errors use one shape (`{ error: { code, message } }`) mapped from a single `AppE
 
 ## Testing & quality gates
 
-Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`132/132` tests), production build + prerender, and `size-limit`.
+Run `npm run verify` to execute every check in sequence: ESLint (`--max-warnings 0`), Prettier check, 4-part file header check (`scripts/check-headers.mjs`), strict TypeScript (`tsc --noEmit`), `knip` dead-code check, Vitest coverage (`133/133` tests), production build + prerender, and `size-limit`.
 
 | Area | What is verified |
 |---|---|

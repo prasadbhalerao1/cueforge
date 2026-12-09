@@ -53,20 +53,27 @@ try {
         "<noscript>Enable JavaScript to enter your event and run the planner.</noscript>",
     }),
   );
-  await writeFile(
-    "dist/run.html",
-    plannerPage({
-      title: "Your event plan",
-      path: "/plan/run",
-      heading: "Your event plan",
-      body:
-        '<p role="status" class="text-sm text-ink-muted">Opening your plan…</p>' +
-        '<p class="mt-3 text-sm">This page shows the three agents planning your event live, then the checked plan: ' +
-        "a run-of-show schedule with a lead for every block, an exact budget split, a shopping list priced from " +
-        "that budget, a dated checklist with owners, and every verified check.</p>" +
-        "<noscript>Enable JavaScript to watch the agents and open your plan.</noscript>",
-    }),
-  );
+  const runShell = inlineCss(html)
+    .replace(
+      /<title>.*?<\/title>/,
+      `<title>Your event plan · Cueforge</title>\n    <link rel="canonical" href="https://cueforge-app.vercel.app/plan/run" />`,
+    )
+    .replace(
+      '<div id="root"></div>',
+      () =>
+        '<div id="root">' +
+        header +
+        '<main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 pb-16">' +
+        '<section class="min-h-[14rem] pt-8">' +
+        '<h1 tabindex="-1" class="text-4xl font-semibold">Your event plan</h1>' +
+        '<p role="status" class="mt-3 text-ink-muted">Opening your plan…</p>' +
+        '<p class="mt-3 text-sm text-ink-muted">This page shows the three agents planning your event live, then ' +
+        "the checked plan: a run-of-show schedule with a lead for every block, an exact budget split, a shopping " +
+        "list priced from that budget, a dated checklist with owners, and every verified check.</p>" +
+        "<noscript>Enable JavaScript to watch the agents and open your plan.</noscript>" +
+        "</section></main></div>",
+    );
+  await writeFile("dist/run.html", runShell);
   const content = renderToString(createElement(App));
   const landing = inlineCss(html)
     .replace(

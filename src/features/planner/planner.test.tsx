@@ -135,8 +135,9 @@ describe("Planner", () => {
     vi.spyOn(window, "print").mockImplementation(() => undefined);
     fireEvent.click(screen.getByRole("button", { name: /Add deadlines to calendar/ }));
     fireEvent.click(screen.getByRole("button", { name: /Budget as CSV/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Shopping list as CSV/ }));
     fireEvent.click(screen.getByRole("button", { name: /Print/ }));
-    expect(createObjectURL).toHaveBeenCalledTimes(2);
+    expect(createObjectURL).toHaveBeenCalledTimes(3);
     fireEvent.click(screen.getByRole("button", { name: /Delete saved plan/ }));
     expect(localStorage.getItem("cueforge.session")).toBeNull();
     // Deleting a finished plan resets the theatre instead of reporting a cancelled run.
@@ -203,6 +204,18 @@ describe("Planner", () => {
     expect(screen.getByLabelText("Guests")).toHaveValue(input.guests);
     fireEvent.click(screen.getByRole("button", { name: "Open your plan" }));
     expect(screen.getByRole("heading", { name: "Your plan is ready" })).toBeDefined();
+  });
+
+  it("explains when a saved plan predates shopping lists", () => {
+    saveSession({
+      input,
+      result: { type: "plan", plan: { ...plan, shopping: [] }, stats: STATS },
+      today: TODAY,
+    });
+    window.history.pushState({}, "", "/plan/run");
+    render(<Planner today={TODAY} />);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "shopping" }));
+    expect(screen.getByText(/made before shopping lists existed/)).toBeInTheDocument();
   });
 
   it("ignores corrupted saved data", () => {

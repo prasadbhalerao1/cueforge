@@ -61,8 +61,25 @@ function subscribeOnline(update: () => void) {
 /** Planner pages (setup and run); both are served by the same lazily loaded planner. */
 const PLANNER_PATHS = new Set(["/plan", "/plan/run"]);
 
-/** Placeholder matching the workspace two-column layout while the planner chunk loads. */
-function WorkspaceFallback() {
+/**
+ * Placeholder matching the workspace layout (/plan two-column or /plan/run single-column) while loading.
+ * @param props - Route flag.
+ * @param props.isRun - True on /plan/run.
+ * @returns Fallback layout.
+ */
+function WorkspaceFallback({ isRun }: { isRun: boolean }) {
+  if (isRun) {
+    return (
+      <section className="min-h-[14rem] pt-8">
+        <h1 tabIndex={-1} className="text-4xl font-semibold">
+          Your event plan
+        </h1>
+        <p role="status" className="mt-3 text-ink-muted">
+          Opening your plan…
+        </p>
+      </section>
+    );
+  }
   return (
     <>
       <h1 tabIndex={-1} className="pt-8 pb-6 text-4xl font-semibold">
@@ -130,7 +147,7 @@ export function App() {
           <Landing />
         ) : planner ? (
           <ChunkErrorBoundary>
-            <Suspense fallback={<WorkspaceFallback />}>
+            <Suspense fallback={<WorkspaceFallback isRun={path === "/plan/run"} />}>
               <Planner today={localToday()} />
             </Suspense>
           </ChunkErrorBoundary>

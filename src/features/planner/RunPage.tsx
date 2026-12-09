@@ -83,7 +83,7 @@ function NoEvent({ onSetup }: { onSetup: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <section className="pt-8">
+    <section className="min-h-[14rem] pt-8">
       <h1 ref={heading} tabIndex={-1} className="text-4xl font-semibold">
         No event to plan yet
       </h1>
