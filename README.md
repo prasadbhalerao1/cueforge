@@ -19,7 +19,7 @@ Pick an example ticket or enter event type, date, budget, guests, timing, venue 
 
 | Metric | Result |
 |---|---|
-| Lighthouse 13.7.0 (`/` landing, mobile) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 1.2 s, LCP 1.2 s, CLS 0) |
+| Lighthouse 13.7.0 (`/` landing, mobile) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO · **100** Agentic Browsing (FCP 1.2 s, LCP 1.2 s, CLS 0) |
 | Lighthouse 13.7.0 (`/` landing, desktop) | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, mobile) | **97** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.8 s, LCP 0.8 s, CLS 0) |
 | Lighthouse 13.7.0 (`/plan` workspace, desktop) | **100** Performance · **100** Accessibility · **96** Best Practices · **100** SEO (FCP 0.2 s, LCP 0.2 s, CLS 0) |
@@ -148,4 +148,4 @@ Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxD
 ## Structure & documentation
 
 - `src/domain/` pure decisions · `src/schemas/` shared Zod contracts · `src/features/` UI capabilities · `src/styles/` tokens & motion · `server/agents/` LangGraph nodes, graph & prompts · `server/ai/` key pool & prompt runner · `server/adapters/` Gemini & Langfuse
-- Docs: [SRS](docs/SRS.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Prompts](docs/PROMPTS.md) · [Evaluation evidence](docs/EVALUATION_EVIDENCE.md)
+- Docs: [SRS](docs/SRS.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Prompts](docs/PROMPTS.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Efficiency](docs/EFFICIENCY.md) · [Evaluation evidence](docs/EVALUATION_EVIDENCE.md)
