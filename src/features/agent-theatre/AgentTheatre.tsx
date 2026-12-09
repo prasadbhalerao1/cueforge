@@ -26,7 +26,9 @@ const TICK_MS = 1000;
  */
 function LaneIcon({ agent }: { agent: AgentId }) {
   const { Icon, tone } = AGENT_META[agent];
-  return <Icon aria-hidden="true" className={`size-4 ${tone.split(" ")[1] ?? ""}`} />;
+  return (
+    <Icon aria-hidden="true" strokeWidth={1.5} className={`size-4 ${tone.split(" ")[1] ?? ""}`} />
+  );
 }
 
 /** Props for {@link AgentTheatre}. */
@@ -78,6 +80,8 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
   }, []);
   const running = status === "running";
   const seconds = useElapsed(running);
+  const lastEvent = events.at(-1);
+  const activeAgent = running && lastEvent ? laneOf(lastEvent) : undefined;
   const lastStep = [...events].reverse().find((e) => e.type === "step");
   const caption = running
     ? lastStep?.type === "step"
@@ -97,9 +101,10 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
         {running && (
           <div className="flex items-center gap-3 text-sm text-ink-muted">
             <span>
+              <span className="font-mono tabular-nums">{seconds}s</span>
               {seconds < SLOW_AFTER_SECONDS
-                ? `${seconds}s · usually 10–15 s`
-                : `${seconds}s · taking longer than usual, the AI is busy`}
+                ? " · usually 10–15 s"
+                : " · taking longer than usual, the AI is busy"}
             </span>
             <Button type="button" onClick={onCancel} className="min-h-11">
               Cancel
@@ -116,8 +121,8 @@ export function AgentTheatre({ events, status, onCancel }: AgentTheatreProps) {
           return (
             <div
               key={agent}
-              data-active={running && lastStep?.agent === agent}
-              className={`min-h-32 rounded-xl border border-t-4 border-border bg-bg/60 p-3 ${AGENT_META[agent].tone.split(" ")[0] ?? ""}`}
+              data-active={activeAgent === agent}
+              className={`min-h-32 rounded-xl border border-t-4 border-border bg-bg/60 p-3 transition-shadow duration-150 ${AGENT_META[agent].tone.split(" ")[0] ?? ""}`}
             >
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <LaneIcon agent={agent} />

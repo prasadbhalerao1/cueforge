@@ -30,6 +30,7 @@ const PAIRS = [
   ["color-ok", "color-surface"],
   ["color-accent", "color-bg"],
   ["color-warn", "color-surface"],
+  ["color-surface", "color-warn"],
   ["color-danger", "color-surface"],
   ["color-ink-muted", "color-bg"],
 ] as const;

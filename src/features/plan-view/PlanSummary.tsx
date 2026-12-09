@@ -38,9 +38,9 @@ export function PlanSummary({ plan, stats }: PlanSummaryProps) {
     <div className="mt-3">
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {chips.map(([label, value, tone]) => (
-          <div key={label} className="rounded-xl bg-bg px-3 py-2">
+          <div key={label} className="rounded-xl border border-border bg-bg/60 px-3 py-2">
             <dt className="text-xs text-ink-muted">{label}</dt>
-            <dd className={`text-2xl font-semibold ${tone}`}>{value}</dd>
+            <dd className={`font-mono text-2xl font-semibold tabular-nums ${tone}`}>{value}</dd>
           </div>
         ))}
       </dl>

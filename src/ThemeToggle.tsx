@@ -23,9 +23,9 @@ export function ThemeToggle() {
       onClick={() => {
         setDark(toggleTheme());
       }}
-      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-bg"
+      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm transition-colors duration-150 hover:bg-bg"
     >
-      <Moon size={16} aria-hidden="true" />
+      <Moon size={16} strokeWidth={1.5} aria-hidden="true" />
       Dark mode
     </button>
   );

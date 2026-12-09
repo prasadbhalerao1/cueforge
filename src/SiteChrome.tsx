@@ -33,22 +33,27 @@ export function SiteHeader() {
  */
 export function NotFound() {
   return (
-    <>
+    <div className="py-12">
       <h1 tabIndex={-1} className="text-3xl font-semibold">
         Page not found
       </h1>
       <p className="mt-3 text-ink-muted">
         This address does not exist. Your saved plan is in the planner.
       </p>
-      <a
-        href="/plan"
-        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-accent-ink"
-      >
-        Go to the planner
-      </a>{" "}
-      <a href="/" className="inline-flex min-h-11 items-center px-4 underline">
-        Home
-      </a>
-    </>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href="/plan"
+          className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink transition-opacity duration-150 hover:opacity-90"
+        >
+          Go to the planner
+        </a>
+        <a
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 transition-colors duration-150 hover:border-accent"
+        >
+          Home
+        </a>
+      </div>
+    </div>
   );
 }

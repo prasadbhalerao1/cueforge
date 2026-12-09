@@ -84,16 +84,16 @@ export function BudgetView({ plan }: { plan: Plan }) {
           {plan.budget.map((line) => (
             <tr key={line.id} className="border-t border-border">
               <td className="py-1.5">{line.label}</td>
-              <td className="py-1.5 text-right font-mono">{rupees(line.amount)}</td>
-              <td className="py-1.5 text-right">
+              <td className="py-1.5 text-right font-mono tabular-nums">{rupees(line.amount)}</td>
+              <td className="py-1.5 text-right font-mono tabular-nums">
                 {Math.round((line.amount / Math.max(total, 1)) * 100)}%
               </td>
             </tr>
           ))}
           <tr className="border-t-2 border-border font-semibold">
             <td className="py-1.5">Total</td>
-            <td className="py-1.5 text-right font-mono">{rupees(total)}</td>
-            <td className="py-1.5 text-right">100%</td>
+            <td className="py-1.5 text-right font-mono tabular-nums">{rupees(total)}</td>
+            <td className="py-1.5 text-right font-mono tabular-nums">100%</td>
           </tr>
         </tbody>
       </table>
@@ -112,13 +112,13 @@ export function ChecklistView({ plan, eventDate }: { plan: Plan; eventDate: stri
   return (
     <ul className="divide-y divide-border">
       {plan.checklist.map((task) => (
-        <li key={task.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
-          <span className="w-14 font-mono text-sm font-semibold text-accent">
+        <li key={task.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+          <span className="w-14 shrink-0 font-mono text-sm font-semibold text-accent tabular-nums">
             {countdownLabel(task, eventDate)}
           </span>
-          <span className="flex-1 font-medium">{task.title}</span>
+          <span className="min-w-44 flex-1 font-medium">{task.title}</span>
           <span className="text-sm text-ink-muted">
-            {task.dueDate} · {task.owner}
+            <span className="font-mono tabular-nums">{task.dueDate}</span> · {task.owner}
             {task.late && <strong className="ml-2 text-danger">Late: start today</strong>}
           </span>
         </li>

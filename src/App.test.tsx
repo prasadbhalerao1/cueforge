@@ -34,6 +34,12 @@ describe("App shell", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "Plan an event" })).toHaveAttribute("href", "/plan");
+    expect(screen.getByText("Intro to Git")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Example review round" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Tech fest/ })).toHaveAttribute(
+      "href",
+      "/plan?example=fest",
+    );
     await expectAccessible(container);
     const toggle = screen.getByRole("button", { name: "Dark mode" });
     fireEvent.click(toggle);
@@ -42,7 +48,7 @@ describe("App shell", () => {
     fireEvent.click(toggle);
   });
 
-  it("opens the workspace and passes axe", async () => {
+  it("opens the workspace and passes axe in both themes", async () => {
     server.use(
       http.get("*/api/health", () =>
         HttpResponse.json({ status: "ok", version: "0.1.0", ai: true, tracing: true }),
@@ -54,6 +60,11 @@ describe("App shell", () => {
       expect(await screen.findByText("Service ready")).toBeInTheDocument();
       expect(await screen.findByDisplayValue("15000")).toBeInTheDocument();
       await expectAccessible(container);
+      const toggle = screen.getByRole("button", { name: "Dark mode" });
+      fireEvent.click(toggle);
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      await expectAccessible(container);
+      fireEvent.click(toggle);
     } finally {
       window.history.replaceState({}, "", "/");
     }

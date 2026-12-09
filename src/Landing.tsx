@@ -20,15 +20,15 @@ const trail: StreamEvent[] = [
   {
     type: "step",
     agent: "mastermind",
-    mode: "template",
-    status: "working",
+    mode: "ai",
+    status: "done",
     text: "Assign the run sheet, budget and checklist.",
   },
   {
     type: "step",
     agent: "workhorse",
-    mode: "template",
-    status: "working",
+    mode: "ai",
+    status: "done",
     text: "Draft the sessions and split the budget.",
   },
   {
@@ -47,6 +47,38 @@ const trail: StreamEvent[] = [
 ];
 
 /**
+ * App-window preview of a sample workshop schedule.
+ * @returns Preview card.
+ */
+function SamplePreview() {
+  if (!workshop) return null;
+  return (
+    <section className="card overflow-hidden">
+      <div className="flex items-center justify-between border-b border-border bg-bg/60 px-5 py-3 text-xs text-ink-muted">
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="flex gap-1.5">
+            <span className="size-2 rounded-full bg-border" />
+            <span className="size-2 rounded-full bg-border" />
+            <span className="size-2 rounded-full bg-border" />
+          </span>
+          Sample run sheet
+        </span>
+        <span className="font-mono">WORKSHOP</span>
+      </div>
+      <div className="p-6">
+        <h2 className="text-2xl font-semibold">Intro to Git</h2>
+        <p className="mb-4 text-sm text-ink-muted">{workshop.summary}</p>
+        <ScheduleView plan={templateDraft(workshop.input)} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-bg/60 px-5 py-2.5 font-mono text-xs text-ink-muted">
+        <span>5 blocks · 0 clashes</span>
+        <span>₹15,000 exact split</span>
+      </div>
+    </section>
+  );
+}
+
+/**
  * Public event-planning introduction.
  * @returns Landing content.
  */
@@ -58,7 +90,7 @@ export function Landing() {
       <section className="hero grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
         <div>
           <p className="eyebrow">Fests, workshops &amp; parties</p>
-          <h1 className="my-5 text-[clamp(3rem,6vw,5.5rem)] leading-[0.99] font-semibold">
+          <h1 className="my-5 text-[clamp(2.5rem,6vw,5.25rem)] leading-[0.99] font-semibold">
             From guest list to run sheet.
           </h1>
           <p className="max-w-md text-lg text-ink-muted">
@@ -67,24 +99,12 @@ export function Landing() {
           </p>
           <a
             href="/plan"
-            className="mt-7 inline-flex min-h-12 items-center gap-5 rounded-xl bg-accent px-5 font-medium text-accent-ink hover:shadow-lg"
+            className="mt-7 inline-flex min-h-12 items-center gap-4 rounded-xl bg-accent px-5 font-medium text-accent-ink transition-[box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg"
           >
-            Plan an event <ArrowUpRight aria-hidden="true" size={16} />
+            Plan an event <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} />
           </a>
         </div>
-        {workshop && (
-          <section className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border px-5 py-3 text-xs text-ink-muted">
-              <span>Sample run sheet</span>
-              <span className="font-mono">WORKSHOP</span>
-            </div>
-            <div className="p-6">
-              <h2 className="text-2xl font-semibold">Intro to Git</h2>
-              <p className="mb-4 text-sm text-ink-muted">{workshop.summary}</p>
-              <ScheduleView plan={templateDraft(workshop.input)} />
-            </div>
-          </section>
-        )}
+        <SamplePreview />
       </section>
       <section className="border-t border-border py-8">
         <h2 className="mb-5 text-2xl font-semibold">Example review round</h2>
@@ -107,10 +127,10 @@ export function Landing() {
           {tickets.map((ticket) => (
             <a
               key={ticket.id}
-              className="ticket card p-4 hover:border-accent"
+              className="ticket card p-4 transition-[border-color,box-shadow,transform] duration-150 ease-out hover:-translate-y-0.5 hover:border-accent"
               href={"/plan?example=" + ticket.id}
             >
-              <CornerDownLeft aria-hidden="true" size={16} />
+              <CornerDownLeft aria-hidden="true" size={16} strokeWidth={1.5} />
               <strong className="mt-3 block">{ticket.title}</strong>
               <span className="text-sm text-ink-muted">{ticket.summary}</span>
             </a>

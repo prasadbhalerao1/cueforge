@@ -101,7 +101,7 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
               onClick={() => {
                 setValues(toValues(example.input));
               }}
-              className="min-h-11 rounded-lg border border-dashed border-border px-3 py-2 text-left hover:border-accent"
+              className="min-h-11 rounded-lg border border-dashed border-border px-3 py-2 text-left transition-colors duration-150 hover:border-accent"
             >
               <span className="block font-medium">{example.title}</span>
               <span className="block text-xs text-ink-muted">{example.summary}</span>
@@ -121,7 +121,10 @@ export function PlanForm({ today, initial, busy, onSubmit }: PlanFormProps) {
       />
       <Button type="submit" className="mt-5 w-full sm:w-auto" disabled={busy} aria-busy={busy}>
         {!busy && (
-          <kbd aria-hidden="true" className="mr-2 rounded border px-1 text-xs">
+          <kbd
+            aria-hidden="true"
+            className="mr-1 rounded border border-accent-ink/40 px-1.5 py-0.5 font-mono text-[11px]"
+          >
             Enter
           </kbd>
         )}

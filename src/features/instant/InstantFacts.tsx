@@ -35,8 +35,10 @@ export function InstantFacts({ input, onTradeOff }: InstantFactsProps) {
         <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <span>
           {feasibility.feasible ? "Feasible: " : "Tight budget: "}
-          {rupees(feasibility.perGuest)} per guest vs a planning floor of{" "}
-          {rupees(feasibility.floor)} for this event type.
+          <span className="font-mono tabular-nums">{rupees(feasibility.perGuest)}</span> per guest
+          vs a planning floor of{" "}
+          <span className="font-mono tabular-nums">{rupees(feasibility.floor)}</span> for this event
+          type.
         </span>
       </p>
       {!feasibility.feasible && onTradeOff && (
@@ -48,7 +50,7 @@ export function InstantFacts({ input, onTradeOff }: InstantFactsProps) {
               onClick={() => {
                 onTradeOff(option);
               }}
-              className="min-h-11 rounded-lg border border-warn px-3 text-sm"
+              className="min-h-11 rounded-lg border border-warn px-3 text-sm transition-colors duration-150 hover:bg-bg"
             >
               {option.text}
             </button>
@@ -58,9 +60,12 @@ export function InstantFacts({ input, onTradeOff }: InstantFactsProps) {
       <h3 className="mt-4 text-sm font-semibold">What {input.guests} guests need</h3>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {quantities(input).map((item) => (
-          <li key={item.id} className="rounded-lg bg-bg px-3 py-2">
+          <li key={item.id} className="rounded-lg border border-border bg-bg/60 px-3 py-2">
             <span className="font-medium">
-              {item.label}: {item.amount.toLocaleString("en-IN")} {item.unit}
+              {item.label}:{" "}
+              <span className="font-mono tabular-nums">
+                {item.amount.toLocaleString("en-IN")} {item.unit}
+              </span>
             </span>
             <span className="block text-xs text-ink-muted">{item.formula}</span>
           </li>
