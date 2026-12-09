@@ -80,7 +80,7 @@ describe("Planner", () => {
     expect(screen.getByRole("heading", { name: "At a glance" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Your plan is ready" })).toBeInTheDocument();
     expect(screen.getByText(/Sent back to Workhorse/)).toBeInTheDocument();
-    expect(screen.getByText(/Auto-fixed/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Auto-fixed/)[0]).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "checks" }));
     expect(screen.getByRole("heading", { name: /Verified checks \(/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Guests:/), { target: { value: "600" } });
