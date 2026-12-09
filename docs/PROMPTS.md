@@ -13,6 +13,7 @@ Changing wording means a new version (`.v2`). Records keep prompt id + version, 
 | `workhorse-budget.v1` | event + focus | `lines[{category ∈ 9 ids, label, amount int ≥0}] 2–10` | totals, contingency and food per guest checked by code | 800 | template split |
 | `workhorse-checklist.v1` | event + focus | `tasks[{title, tag ∈ 7 ids, lead ∈ same-day…3-weeks}] 4–15` | lead mapped to days by code; mandatory tags added by code | 800 | template tasks |
 | `workhorse-budget-patch.v1` | event, current lines, failing rule messages | `changes[{category, amount}] 1–6` | applied by `applyChanges`, then re-checked | 300 | draft kept; code rebalances in finalize |
+| `brief-extract.v1` | organiser's rough free-text brief (≤ 800 chars, fenced) | `{eventType, daysFromToday, budget, guests, startTime, durationHours, venue, teamSize, notes}` within `EVENT_LIMITS` | `startTime` must match `HH:MM`; merged with the brief by `mergeExtractedEvent`, then validated by `EventInputSchema` | 350 | `parseBriefFallback` (deterministic parser, `source: "fallback"`) |
 | `devils-advocate-review.v1` | event + final plan items as `id: text` | `concerns[{itemId, text ≤200}] ≤5` | concerns whose `itemId` is not in the plan are dropped; shown as "AI opinion, not verified" | 400 | no AI concerns (code checks stand) |
 
 System prompt pattern (verbatim role lines are in the files): role → narrow task → "never invent numbers" where

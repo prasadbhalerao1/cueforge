@@ -18,7 +18,9 @@ flowchart LR
 The build renders the landing HTML from the same React components used in development. The schedule preview uses the workshop template. Public links work before JavaScript loads. A small browser entry handles theme, connectivity and the review animation. Opening `/plan` loads React and the planner. Its static HTML introduces the agents while the workspace loads. Saved inputs and plans are read only in the browser.
 
 ## Request flow
-1. The organiser fills the form or picks an example ticket. `EventInputSchema` (shared zod) validates it in the browser.
+1. The organiser fills the form, picks an example ticket, or pastes a rough brief that `POST /api/parse-brief` turns
+   into fields (one AI call, or the deterministic `parseBriefFallback` in `src/domain/parse-brief.ts`).
+   `EventInputSchema` (shared zod) validates the result in the browser.
 2. The browser shows code-computed facts at once: `checkFeasibility` (gate + trade-offs) and `quantities`.
 3. `POST /api/plan` passes origin, JSON-only, 16 KB body limit and a per-IP plan rate limit, then the same schema and a
    "date not in the past" check (today in Asia/Kolkata).

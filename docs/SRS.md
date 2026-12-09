@@ -34,7 +34,7 @@ totals don't add up, its times overlap, and it never says what it is unsure abou
 | U2 | **Backward-dated checklist**: due dates computed from the event date using lead times per task; tasks that no longer fit ("permission needs 14 days, you have 9") flagged Risky; .ics export | Turns "forgotten items" into dated, owned tasks; context = date | `it.each` on lead-time scheduler incl. past dates, today, leap year |
 | U3 | **Per-guest quantity sheet** (code only): water, food portions, chairs, dustbins, volunteers, first-aid, with the formula shown ("300 × 0.5 L/hr × 6 h = 900 L") | Practical numbers a chatbot guesses; ratios are named constants with a source/why | `it.each` on quantities by guests, duration, outdoor |
 | U4 | **Feasibility gate before planning**: if budget per guest is below the floor for the event type, code says so and offers trade-offs (fewer guests to N, or cut to essentials) instead of a fake plan | No fake certainty; honest about impossible inputs | tests on ₹5,000/500 guests |
-| U5 (stretch) | **What-if diff**: change guests/budget/date → re-check and show what changed and why | Context awareness visible in one click | domain diff test |
+| U5 | **What-if diff**: change guests/budget/date → re-check and show what changed and why | Context awareness visible in one click | domain diff test |
 
 ## 5. Agent design
 | Agent | LLM does | Code does (tested, decides) |

@@ -1,6 +1,6 @@
 # CLAUDE.md - Engineering rulebook for Cueforge
 
-Read fully before touching code. Binding for every human and AI contributor. Then read `docs/SRS.md`, `docs/PLAN.md`.
+Read fully before touching code. Binding for every human and AI contributor. Then read `docs/SRS.md`.
 
 ## 1. Product in one paragraph
 Cueforge helps a student organiser planning a college fest, workshop or party on a fixed budget to get a schedule,
@@ -39,7 +39,7 @@ src/styles/       tokens.css (contrast-tested), motion.ts (≤ 300 ms), globals.
 server/           Hono app: app.ts (composition), config/, lib/ (AppError, logger, rate limiter), middleware/,
                   services/ (use cases), adapters/ (external APIs, AI). The ONLY place with secrets and network I/O.
 api/index.ts      Vercel entry; no logic.
-docs/             ARCHITECTURE, DECISIONS, PROMPTS, EVALUATION_EVIDENCE (+ SRS, PLAN).
+docs/             ARCHITECTURE, DECISIONS, PROMPTS, EVALUATION_EVIDENCE (+ SRS).
 .kit/             the build playbook (git-ignored). Read 00-START-HERE.md first.
 ```
 Dependency direction: features → domain/schemas; server → domain/schemas. Domain imports nothing else.

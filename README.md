@@ -4,6 +4,23 @@ Plan a campus event around a fixed budget, a headcount and a volunteer team. Thr
 
 > **Live:** https://cueforge-app.vercel.app · **Planner workspace:** https://cueforge-app.vercel.app/plan · **Quick-start example:** https://cueforge-app.vercel.app/plan?example=workshop · **Health:** https://cueforge-app.vercel.app/api/health · **For AI agents:** https://cueforge-app.vercel.app/llms.txt · **Repo:** https://github.com/prasadbhalerao1/cueforge
 
+## Problem statement → implementation
+
+The brief ("The Agent Trio: AI Event Planner") asks for a web app where the user enters event type, date, budget and guests, and three agents produce a schedule, budget split and checklist that is practical, checked and ready to use. Every clause maps to shipped code and a test:
+
+| Brief requirement | How Cueforge meets it | Code | Proven by |
+|---|---|---|---|
+| User enters **event type, date, budget, guests** | One shared Zod schema validates the form in the browser and the API on the server (plus start time, hours, venue, team, notes); a rough free-text brief can be converted into these fields | [`src/schemas/event.ts`](src/schemas/event.ts), [`src/features/plan-form/`](src/features/plan-form/) | field-error and 400 tests in `planner.test.tsx`, `app.test.ts` |
+| **Mastermind** breaks the task into steps and assigns them | First LangGraph node: returns ordered steps (schedule, budget, checklist, risk review), each assigned to an agent with a focus note, plus stated assumptions | [`server/agents/nodes.ts`](server/agents/nodes.ts), [`prompts/mastermind.ts`](server/agents/prompts/mastermind.ts) | `server/agents/plan.test.ts` |
+| **Workhorse** completes each step | Drafts schedule, budget and checklist in 3 parallel calls; each section independently falls back to a labelled template | [`server/agents/nodes.ts`](server/agents/nodes.ts), [`prompts/workhorse.ts`](server/agents/prompts/workhorse.ts) | fake-transport tests per section |
+| **Devil's Advocate** checks mistakes and risks | Runs every named code rule (budget cap, contingency, food per guest, clashes, event window, mandatory tasks, late tasks), then one grounded AI risk review | [`server/agents/devils-advocate.ts`](server/agents/devils-advocate.ts), [`src/domain/checks.ts`](src/domain/checks.ts) | `checks.test.ts` (each rule pass + fail) |
+| …and **sends work back to be fixed** | Exact issues are repaired in code (`before → after`); judgement calls are sent back to Workhorse as a budget patch and re-checked, at most 2 rounds | [`server/agents/graph.ts`](server/agents/graph.ts), [`server/agents/revise.ts`](server/agents/revise.ts), [`src/domain/repair.ts`](src/domain/repair.ts) | send-back → patch → pass and 2-round cap tests |
+| Output: **schedule, budget split, checklist** | Timed run sheet, rupee-exact budget table + bar, backward-dated checklist with owners, plus per-guest quantities | [`src/features/plan-view/`](src/features/plan-view/), [`src/domain/`](src/domain/) | full UI journey in `planner.test.tsx` |
+| **Practical** | Feasibility gate with trade-offs before any AI call, per-guest food floors, mandatory safety tasks, what-if sliders | [`src/domain/feasibility.ts`](src/domain/feasibility.ts), [`src/domain/what-if.ts`](src/domain/what-if.ts) | domain tests (100% coverage) |
+| **Checked** | No number or pass/fail comes from the LLM; every verified finding shows its rule ID and numbers; AI concerns are labelled "Suggestion, not verified" | [`src/domain/checks.ts`](src/domain/checks.ts), [`server/agents/finalize.ts`](server/agents/finalize.ts) | grounding tests (ungrounded concerns dropped) |
+| **Ready to use** | `.ics` calendar deadlines, formula-safe CSV budget, print view, plan saved in the browser | [`src/domain/exports.ts`](src/domain/exports.ts), [`src/features/plan-view/ExportBar.tsx`](src/features/plan-view/ExportBar.tsx) | `exports-what-if.test.ts` |
+| **Build and deploy** a web app | Live on Vercel; SPA + API on one origin; every push to `main` deploys | [`vercel.json`](vercel.json), [`api/index.ts`](api/index.ts) | live health: `/api/health` |
+
 ## The flow in 30 seconds
 
 ```
@@ -31,7 +48,7 @@ Pick a demo or describe your rough event idea & timeline (AI extracts structured
 | Security & dependencies | `npm audit --audit-level=low`: **0** vulnerabilities; strict CSP, origin check, JSON-only 16 KB body limit, per-IP rate limits, untrusted-input fence, zod + ID grounding on every LLM output |
 | AI observability | Langfuse OTLP/HTTP spans live in production (prompt version, model, tokens, latency, verdict; hashes only, zero user text) |
 
-All values measured on `2026-12-09` locally or against `https://cueforge-app.vercel.app`. Full commands, environments and history are in [docs/EVALUATION_EVIDENCE.md](docs/EVALUATION_EVIDENCE.md). Note: `pagespeed.web.dev` returned `"Unable to resolve https://cueforge-app.vercel.app/"` and the unauthenticated PSI v5 API returned HTTP 429 on `2026-12-09`, so mobile and desktop scores were measured with Lighthouse 13.7.0 against the live URL.
+All values measured on `2026-12-09` locally or against `https://cueforge-app.vercel.app`. Lighthouse scores were measured with Lighthouse 13.7.0 against the live URL. Full commands, environments and history are in [docs/EVALUATION_EVIDENCE.md](docs/EVALUATION_EVIDENCE.md).
 
 ## Engineering highlights
 
@@ -77,11 +94,21 @@ Streamed over `POST /api/plan` as NDJSON (`step`, `sent-back`, `fixed`, `plan`) 
 | `checklist.on-time` | Due date (`eventDate − leadDays`) ≥ today | Flagged `"Late: start today"` |
 | Feasibility gate | Budget ÷ guests ≥ type floor | Trade-offs offered before any AI call (`"Invite up to 62 guests"`) |
 
+## API
+
+| Endpoint | Purpose | Protection |
+|---|---|---|
+| `POST /api/plan` | Runs the three-agent graph and streams NDJSON events (`step`, `sent-back`, `fixed`, `plan`, `error`) | Origin check, JSON-only, 16 KB body limit, per-IP plan rate limit, shared Zod schema, date not in the past |
+| `POST /api/parse-brief` | Turns a rough free-text brief into validated form fields (`source: "ai"` or `"fallback"`) | Same middleware and rate limit, `Cache-Control: no-store`, deterministic parser when AI is unavailable |
+| `GET /api/health` | Status, AI and tracing availability (booleans only, no secrets) | Read-only |
+
+Errors use one shape (`{ error: { code, message } }`) mapped from a single `AppError` type; stack traces are never returned.
+
 ## Technology stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.73 kB landing / 111.64 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
+| UI | React 19, Vite 8, Tailwind v4, Radix Tabs, Lucide, Inter Variable | 1.82 kB landing / 113.84 kB workspace gzip, accessible primitives, light + dark contrast-tested tokens |
 | Contracts | Zod v4 (`src/schemas/`) shared by UI and API | Single source of truth for form, API, NDJSON stream and `localStorage` |
 | API | Hono (`server/app.ts`) as one Vercel serverless function (`api/index.ts`) | Same origin (no CORS), centralised security middleware |
 | Agents | LangGraph JS `StateGraph` + `@google/genai` (`gemini-3.5-flash-lite`) | Explicit review loop with hard call/time caps and per-section fallbacks |
@@ -148,4 +175,4 @@ Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxD
 ## Structure & documentation
 
 - `src/domain/` pure decisions · `src/schemas/` shared Zod contracts · `src/features/` UI capabilities · `src/styles/` tokens & motion · `server/agents/` LangGraph nodes, graph & prompts · `server/ai/` key pool & prompt runner · `server/adapters/` Gemini & Langfuse
-- Docs: [SRS](docs/SRS.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Prompts](docs/PROMPTS.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Efficiency](docs/EFFICIENCY.md) · [Evaluation evidence](docs/EVALUATION_EVIDENCE.md)
+- Docs: [SRS](docs/SRS.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Prompts](docs/PROMPTS.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Efficiency](docs/EFFICIENCY.md) · [Evaluation evidence](docs/EVALUATION_EVIDENCE.md)

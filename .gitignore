@@ -10,3 +10,6 @@ coverage/
 
 # Build playbook: read by the agent, never committed
 .kit/
+
+# Working notes and plans: kept locally, never published
+devdocs/
