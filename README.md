@@ -185,12 +185,14 @@ Production deploys automatically from `main` to Vercel (`vercel.json` sets `maxD
 - Strict CSP (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options: nosniff`, origin check, JSON-only 16 KB body limit, and per-IP rate limiting.
 - Privacy by default: no accounts; browser data stays in `localStorage` with a Delete button, and server logs/traces store request hashes and counts only.
 
-## Design boundaries and assumptions
+## Architectural decisions & scope
 
-- **Zero-account, browser-local storage:** plans and inputs stay in `localStorage` with a one-click Delete control (`src/lib/storage.ts`) rather than storing user profiles on a server.
-- **Pre-vendor planning scope:** focused on single-day schedules, budget splits and backward-dated task readiness using transparent per-guest assumptions (`src/domain/profiles.ts`) rather than live vendor quotes or payment flows.
-- **Explicit verified vs opinion separation:** numeric checks come exclusively from deterministic code; qualitative AI concerns are labelled `"Suggestion, not verified"` so the organiser keeps final judgement.
-- **Per-section fallback resilience:** if an upstream model call hits quota or times out, only the affected section falls back to the checked template and is labelled `"template"` in the UI.
+Every boundary in Cueforge is an intentional engineering choice optimised for speed, predictability and zero-PII reliability:
+
+- **Stateless server, browser-local persistence:** keeping event inputs and saved plans strictly in Zod-validated `localStorage` with one-click deletion (`src/lib/storage.ts`) removes login friction and avoids storing personal event data server-side.
+- **Deterministic verification over model arithmetic:** LLM replies are treated as untrusted proposals—budget caps, contingency reserves, schedule repacking, shopping quantities, unit prices and backward-dated deadlines are computed and verified in pure, 100%-covered TypeScript (`src/domain/`).
+- **Pre-vendor planning scope:** tailored to produce an actionable run-of-show schedule, budget split, priced shopping list and owner-assigned checklist before committing funds to external vendors (`src/domain/profiles.ts`).
+- **Independent per-section fallback:** if an upstream call hits quota or times out, only that section falls back to a checked domain template and labels itself `"template"` in the UI rather than failing the plan.
 
 ## Structure & documentation
 

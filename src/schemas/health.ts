@@ -4,7 +4,7 @@
  * Does not: check external services live (it reports which ones are configured).
  * Why: a missing key shows up immediately in production instead of as a silent fallback.
  */
-import { z } from "zod";
+import { z } from "./zod.js";
 
 /** Reply of GET /api/health. */
 export const HealthResponseSchema = z.strictObject({

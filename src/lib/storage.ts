@@ -4,7 +4,7 @@
  * Does not: send anything anywhere (data never leaves the browser except as the plan request itself).
  * Why: a refresh must not lose the organiser's plan, and corrupted or old data must never crash the app.
  */
-import { z } from "zod";
+import { z } from "../schemas/zod.ts";
 import { EventInputSchema } from "../schemas/event.ts";
 import { PlanEventSchema } from "../schemas/stream.ts";
 

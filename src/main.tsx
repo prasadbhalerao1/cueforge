@@ -4,8 +4,6 @@
  * Does not: contain UI (App.tsx does).
  * Why: a single entry keeps the initial bundle small; later routes should be lazy-loaded.
  */
-// Must stay first: configures zod before any schema module is evaluated.
-import "./zod-config.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";

@@ -4,7 +4,7 @@
  * Does not: compute or check anything (src/domain does).
  * Why: the UI validates every streamed event with the same schema the server builds it from.
  */
-import { z } from "zod";
+import { z } from "./zod.js";
 
 /** Budget categories; a fixed list lets code compare drafts and apply event-type weights. */
 export const BUDGET_CATEGORIES = [

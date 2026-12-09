@@ -4,7 +4,7 @@
  * Does not: judge feasibility or build a plan (src/domain does).
  * Why: the form and the API validate with one schema, so a value the UI accepts is never rejected later.
  */
-import { z } from "zod";
+import { z } from "./zod.js";
 
 /** Event kinds with their own templates, budget weights and mandatory items. */
 export const EVENT_TYPES = ["fest", "workshop", "birthday", "other"] as const;

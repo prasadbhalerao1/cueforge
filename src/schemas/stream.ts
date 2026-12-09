@@ -4,7 +4,7 @@
  * Does not: decide when events happen (server/agents does) or how they look (src/features does).
  * Why: the UI validates each line, so a malformed or unexpected event is shown as an error, never rendered blindly.
  */
-import { z } from "zod";
+import { z } from "./zod.js";
 import { PlanSchema } from "./plan.js";
 
 /** The three agents. */

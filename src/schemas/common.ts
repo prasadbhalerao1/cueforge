@@ -4,7 +4,7 @@
  * Does not: decide status codes (server/lib/app-error.ts does).
  * Why: the client validates every reply with the same schema the server builds it from.
  */
-import { z } from "zod";
+import { z } from "./zod.js";
 
 /** Body of every non-2xx API response. */
 export const ErrorBodySchema = z.strictObject({
