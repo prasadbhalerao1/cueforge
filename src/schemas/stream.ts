@@ -46,7 +46,7 @@ const FixedEventSchema = z.strictObject({
 });
 
 /** Planning finished. */
-const PlanEventSchema = z.strictObject({
+export const PlanEventSchema = z.strictObject({
   type: z.literal("plan"),
   plan: PlanSchema,
   stats: z.strictObject({

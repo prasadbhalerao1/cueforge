@@ -9,6 +9,10 @@
   --color-border: var(--color-border);
   --color-accent: var(--color-accent);
   --color-accent-ink: var(--color-accent-ink);
+  --color-ok: var(--color-ok);
+  --color-warn: var(--color-warn);
+  --color-danger: var(--color-danger);
+  --font-display: "Fraunces Variable", Georgia, serif;
 }
 
 body {
@@ -45,4 +49,25 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Editorial headings; body stays on the fast system stack. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Steps slide in; transform only, so text is never hidden from first paint. */
+@keyframes rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+.rise {
+  animation: rise var(--motion-slow) ease-out;
 }

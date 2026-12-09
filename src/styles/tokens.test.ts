@@ -26,6 +26,11 @@ const PAIRS = [
   ["color-ink", "color-surface"],
   ["color-ink-muted", "color-surface"],
   ["color-accent-ink", "color-accent"],
+  ["color-accent", "color-surface"],
+  ["color-ok", "color-surface"],
+  ["color-warn", "color-surface"],
+  ["color-danger", "color-surface"],
+  ["color-ink-muted", "color-bg"],
 ] as const;
 
 describe.each([

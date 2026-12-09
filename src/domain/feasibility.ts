@@ -49,3 +49,16 @@ export function checkFeasibility(input: EventInput): Feasibility {
   });
   return { feasible: false, perGuest, floor, options };
 }
+
+/**
+ * Applies a trade-off to the event.
+ * @param input - Event.
+ * @param option - Chosen trade-off.
+ * @returns Event with fewer guests or a higher budget.
+ * @example applyTradeOff(fest, { kind: "fewer-guests", value: 62, text: "" }).guests // 62
+ */
+export function applyTradeOff(input: EventInput, option: TradeOff): EventInput {
+  return option.kind === "fewer-guests"
+    ? { ...input, guests: option.value }
+    : { ...input, budget: option.value };
+}

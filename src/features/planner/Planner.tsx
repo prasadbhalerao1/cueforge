@@ -1,0 +1,63 @@
+/**
+ * @file The planning journey: form → instant code facts (and feasibility gate) → agent theatre → plan document.
+ * Owns: which step is visible, the gate decision, saving/deleting the session.
+ * Does not: run the stream (use-plan-run.ts), compute anything (src/domain) or render sections (plan-view).
+ * States: empty, gated (infeasible), running, done, cancelled, error (inputs kept, retry), restored from storage.
+ * A11y: each step is a headed section; errors use role="alert"; the plan heading takes focus when ready.
+ */
+import { lazy, Suspense } from "react";
+import { AgentTheatre } from "../agent-theatre/AgentTheatre.tsx";
+import { InstantFacts } from "../instant/InstantFacts.tsx";
+import { PlanForm } from "../plan-form/PlanForm.tsx";
+import { ChunkErrorBoundary } from "./ChunkErrorBoundary.tsx";
+import { GateNotice, RunError } from "./Notices.tsx";
+import { usePlanner } from "./use-planner.ts";
+
+/** The plan document is the heaviest view (tabs, exports), so it loads after the landing renders. */
+const PlanView = lazy(() =>
+  import("../plan-view/PlanView.tsx").then((m) => ({ default: m.PlanView })),
+);
+
+/** Props for {@link Planner}. */
+export interface PlannerProps {
+  today: string;
+}
+
+/**
+ * Planner screen.
+ * @param props - Today's date.
+ * @returns Planner.
+ */
+export function Planner({ today }: PlannerProps) {
+  const { input, gated, restored, run, result, start, force, tradeOff, remove } = usePlanner(today);
+  const retry = run.status === "error" ? force : undefined;
+  return (
+    <div className="space-y-6">
+      <PlanForm
+        key={restored ? "restored" : "fresh"}
+        today={today}
+        initial={input}
+        busy={run.status === "running"}
+        onSubmit={start}
+      />
+      {input && <InstantFacts input={input} onTradeOff={gated ? tradeOff : undefined} />}
+      {gated && input && <GateNotice guests={input.guests} onForce={force} />}
+      {run.status !== "idle" && (
+        <AgentTheatre
+          key={run.runId}
+          events={run.events}
+          status={run.status}
+          onCancel={run.cancel}
+        />
+      )}
+      {run.error && <RunError message={run.error} onRetry={retry} />}
+      {result && input && (
+        <ChunkErrorBoundary>
+          <Suspense fallback={<p className="text-sm text-ink-muted">Opening your plan…</p>}>
+            <PlanView result={result} input={input} today={today} onDelete={remove} />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
+    </div>
+  );
+}

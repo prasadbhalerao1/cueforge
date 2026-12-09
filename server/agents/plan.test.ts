@@ -197,6 +197,17 @@ describe("agent graph", () => {
   });
 });
 
+describe("revision failures", () => {
+  it("keeps the draft and lets code finish when the patch reply is unusable", async () => {
+    const { final } = await plan(
+      fake({ fail: (r) => (r.system.includes("sent your budget back") ? "bad-json" : undefined) }),
+    );
+    expect(
+      final?.plan.findings.some((f) => f.rule === "budget.food-per-guest" && f.status === "fixed"),
+    ).toBe(true);
+  });
+});
+
 describe("POST /api/plan", () => {
   it.each([
     [{ ...EVENT, guests: 0 }, "guests"],

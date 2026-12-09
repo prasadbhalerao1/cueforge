@@ -1,13 +1,16 @@
 /* Design tokens: colours (light + dark), radius, focus ring, motion. Contrast pairs are checked in tokens.test.ts. */
 :root {
-  --color-bg: #fafaf9;
+  --color-bg: #f6f4ef;
   --color-surface: #ffffff;
-  --color-ink: #111827;
-  --color-ink-muted: #4b5563;
-  --color-border: #e5e7eb;
-  --color-accent: #4338ca;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #545454;
+  --color-border: #ddd7cb;
+  --color-accent: #0f5c55;
   --color-accent-ink: #ffffff;
-  --color-focus: #4338ca;
+  --color-focus: #0f5c55;
+  --color-ok: #1f6b3a;
+  --color-warn: #8a4b00;
+  --color-danger: #a3261b;
   --radius-card: 14px;
   --motion-fast: 120ms;
   --motion-base: 200ms;
@@ -15,13 +18,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0b0d12;
-    --color-surface: #141821;
-    --color-ink: #f3f4f6;
-    --color-ink-muted: #b8bec9;
-    --color-border: #2a303c;
-    --color-accent: #a5b4fc;
-    --color-accent-ink: #111827;
-    --color-focus: #a5b4fc;
+    --color-bg: #0e1111;
+    --color-surface: #161b1b;
+    --color-ink: #eceae4;
+    --color-ink-muted: #b5b2aa;
+    --color-border: #2c3333;
+    --color-accent: #6fd3c4;
+    --color-accent-ink: #0b1515;
+    --color-focus: #6fd3c4;
+    --color-ok: #7fd49a;
+    --color-warn: #f2b35b;
+    --color-danger: #ff8a7a;
   }
 }

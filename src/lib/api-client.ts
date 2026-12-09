@@ -6,10 +6,12 @@
  */
 import type { z } from "zod";
 import { ErrorBodySchema } from "../schemas/common.ts";
+import type { EventInput } from "../schemas/event.ts";
 import { HealthResponseSchema, type HealthResponse } from "../schemas/health.ts";
+import { StreamEventSchema, type StreamEvent } from "../schemas/stream.ts";
 
 /** Error with a stable code the UI maps to a designed state. */
-class ApiError extends Error {
+export class ApiError extends Error {
   /**
    * @param code - Server error code, or NETWORK / BAD_RESPONSE for client-side failures.
    * @param message - Message safe to show to the user.
@@ -22,6 +24,9 @@ class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+
+/** NDJSON separates events with one newline. */
+const NEWLINE = String.fromCharCode(10);
 
 const BAD_RESPONSE = "The server sent an unexpected reply. Please try again.";
 
@@ -53,8 +58,60 @@ async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit 
   return parsed.data;
 }
 
+/**
+ * Maps a failed response to an ApiError using the server's error body.
+ * @param response - Non-2xx response.
+ * @returns ApiError.
+ */
+async function failure(response: Response): Promise<ApiError> {
+  const parsed = ErrorBodySchema.safeParse(await response.json().catch(() => null));
+  return parsed.success
+    ? new ApiError(parsed.data.error.code, parsed.data.error.message)
+    : new ApiError("BAD_RESPONSE", BAD_RESPONSE);
+}
+
+/**
+ * Streams a plan: each NDJSON line is validated and handed to `onEvent` as soon as it arrives.
+ * @param input - Validated event.
+ * @param options - Abort signal and event callback.
+ * @param options.signal - Cancels the run.
+ * @param options.onEvent - Receives each event.
+ * @throws {ApiError} On HTTP errors, network loss or an invalid line.
+ */
+async function streamPlan(
+  input: EventInput,
+  options: { signal: AbortSignal; onEvent: (event: StreamEvent) => void },
+): Promise<void> {
+  const init = {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+    signal: options.signal,
+  };
+  const response = await fetch(new URL("/api/plan", window.location.origin), init).catch(() => {
+    throw new ApiError(
+      "NETWORK",
+      "We could not reach the server. Check your connection and try again.",
+    );
+  });
+  if (!response.ok || !response.body) throw await failure(response);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    buffer += chunk.value;
+    const lines = buffer.split(NEWLINE);
+    buffer = lines.pop() ?? "";
+    for (const line of lines.filter(Boolean)) {
+      const parsed = StreamEventSchema.safeParse(JSON.parse(line));
+      if (!parsed.success) throw new ApiError("BAD_RESPONSE", BAD_RESPONSE);
+      options.onEvent(parsed.data);
+    }
+  }
+}
+
 /** The API surface used by the app. */
 export const api = {
   health: (signal?: AbortSignal): Promise<HealthResponse> =>
     request("/api/health", HealthResponseSchema, signal ? { signal } : {}),
+  streamPlan,
 };

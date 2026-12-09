@@ -4,7 +4,7 @@
  * Does not: test the API itself (server tests do).
  * Why: every page must be keyboard-reachable, labelled and pass axe from the first commit.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -33,8 +33,15 @@ describe("App shell", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(await screen.findByText("Service ready")).toBeInTheDocument();
     await expectAccessible(container);
-    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
-    expect(screen.getByRole("main")).toHaveFocus();
+  });
+
+  it("shows a designed 404 for unknown paths", () => {
+    server.use(http.get("*/api/health", () => HttpResponse.error()));
+    window.history.pushState({}, "", "/nope");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to the planner" })).toHaveAttribute("href", "/");
+    window.history.pushState({}, "", "/");
   });
 
   it("explains when the service cannot be reached", async () => {
